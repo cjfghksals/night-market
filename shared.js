@@ -82,7 +82,7 @@ function showDice(el, ...d) {
 const h = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.flat().filter(k => k !== null && k !== undefined && k !== false)); return e };
 const pic = (cls, svg) => { const e = h('i', cls); e.setAttribute('aria-hidden', 'true'); e.innerHTML = svg; return e };
 const nyang = n => n.toLocaleString('ko-KR') + '냥';
-const DOING = { turn: '던질 차례', build: '지을지 고르는 중', pay: '돈 내는 중', buy: '인수할지 고르는 중', ride: '어디로 갈지 고르는 중', draw: '캡슐 뽑는 중', drop: '버릴 카드 고르는 중', pick: '미니게임 고르는 중' };
+const DOING = { turn: '던질 차례', build: '지을지 고르는 중', pay: '돈 내는 중', buy: '인수할지 고르는 중', ride: '어디로 갈지 고르는 중', draw: '캡슐 뽑는 중', dare: '벌칙 하는 중', drop: '버릴 카드 고르는 중' };
 // 가게 단계 그림: 빈자리, 수레, 노점, 가게, 랜드마크. c 는 지붕 색
 function shopSvg(lv, c = '#c8321e') {
   const box = (x, y, w, t, f) => `<rect x="${x}" y="${y}" width="${w}" height="${t}" fill="${f}"/>`, roof = (y, w) => `<path d="M${24 - w / 2} ${y}l4-7h${w - 8}l4 7z" fill="${c}"/>`, wood = '#8a5a34', wall = '#dd9f55', dark = '#4a2a18';
@@ -94,4 +94,15 @@ function shopSvg(lv, c = '#c8321e') {
     [[36, 40, 9], [23, 32, 7], [11, 24, 6]].map(([y, w, t], k) => box(24 - w / 2 + 6, y, w - 12, t, wall) + `<path d="M${24 - w / 2 - 2} ${y - 2}q5 1 8-5h${w - 12}q3 6 8 5l-3 3h${2 - w}z" fill="${c}"/>` + (k ? box(21, y + 1, 6, 4, '#fff3a0') : box(20, 38, 8, 7, dark))).join('') + `<circle cx="24" cy="2.5" r="2.5" fill="#d9870f"/>`,
   ][lv] + '</svg>';
 }
+// 주문 외우기의 꼬치 다섯 가지: 색만 다르면 헷갈리므로 모양도 다르게 한다
+const skewSvg = k => '<svg viewBox="0 0 60 150"><path d="M30 6v138" stroke="#e2bf88" stroke-width="5" stroke-linecap="round"/>' + ['',
+  [26, 53, 80, 107].map(y => `<circle cx="30" cy="${y}" r="14" fill="#e0142a"/><circle cx="25" cy="${y - 5}" r="4" fill="#ffc4c4"/>`).join(''),
+  [16, 44, 72, 100].map(y => `<rect x="10" y="${y}" width="40" height="22" rx="7" fill="#f4e6cf"/><path d="M12 ${y + 6}q18 12 36 0v6q-18 12-36 0z" fill="#d8401c"/>`).join(''),
+  '<rect x="15" y="14" width="30" height="106" rx="15" fill="#b4532f"/><path d="M18 40l24-10M18 62l24-10M18 84l24-10M18 106l24-10" stroke="#5c2210" stroke-width="5"/>',
+  '<path d="M12 16h36L12 42h36L12 68h36L12 94h36L22 116" fill="none" stroke="#e9b85a" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>',
+  [30, 72].map(y => `<path d="M44 ${y - 12}a19 19 0 1 0 2 24" fill="none" stroke="#ff8248" stroke-width="13" stroke-linecap="round"/><path d="M16 ${y - 10}l9 5M12 ${y + 3}l11 0M17 ${y + 15}l9-6" stroke="#fff0e0" stroke-width="3"/><path d="M45 ${y + 12}l10-3-3 13z" fill="#d8401c"/>`).join('')][k] + '</svg>';
+const chestSvg = '<svg viewBox="0 0 160 120"><path d="M14 52q0-40 66-40t66 40z" fill="#a8622a"/><rect x="14" y="52" width="132" height="58" rx="4" fill="#8a4a1c"/><path d="M34 18v92M126 18v92" stroke="#e8b33a" stroke-width="9"/><path d="M14 52h132" stroke="#e8b33a" stroke-width="9"/><rect x="64" y="42" width="32" height="34" rx="5" fill="#ffcf5a"/><path d="M80 52a5 5 0 0 1 3 9l2 9H75l2-9a5 5 0 0 1 3-9z" fill="#4a2410"/></svg>';
+const lampSvg = c => `<svg viewBox="0 0 60 84"><path d="M30 0v10M30 70v14" stroke="#e8b33a" stroke-width="3"/><rect x="20" y="8" width="20" height="7" fill="#e8b33a"/><ellipse cx="30" cy="42" rx="27" ry="28" fill="${c}"/><path d="M30 14v56M16 18q-9 24 0 48M44 18q9 24 0 48" stroke="#0003" stroke-width="2.5" fill="none"/><rect x="20" y="68" width="20" height="7" fill="#e8b33a"/></svg>`;
+// 미니게임 결과: 등수와 받은 돈 (경매는 산 사람만 있고, 손해를 볼 수도 있다)
+const placeOf = (g, r) => g.id === 'auction' ? r.rank === 1 ? '낙찰' : '못 삼' : r.rank + '등', gainOf = r => r.prize ? (r.prize > 0 ? '+' : '−') + nyang(Math.abs(r.prize)) : '상금 없음';
 const cartSvg = c => `<svg viewBox="0 0 100 84"><path d="M8 34 18 10h64l10 24z" fill="${c}"/><path d="M29 10 25 34h16l2-24zM57 10l2 24h16l-4-24z" fill="#fff3d6"/><path d="M14 34h4v18h-4zM82 34h4v18h-4z" fill="#4a2a18"/><rect x="8" y="50" width="84" height="18" rx="3" fill="#8a5a34"/><circle cx="28" cy="72" r="10" fill="#4a2a18"/><circle cx="72" cy="72" r="10" fill="#4a2a18"/><circle cx="28" cy="72" r="3" fill="#ffb52e"/><circle cx="72" cy="72" r="3" fill="#ffb52e"/></svg>`;

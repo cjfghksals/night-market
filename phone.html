@@ -77,6 +77,10 @@ button:disabled{opacity:.5}
 .toy .cake{transform-box:fill-box;transform-origin:center;transition:transform .5s}.toy.done .cake{transform:translateY(-26px) scaleY(-1)}
 .wait{list-style:none;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem 1.2rem;font-size:1.2rem}.wait li{opacity:.55}.wait li.ok{opacity:1;color:var(--lamp)}
 .cart{display:grid;justify-items:center;gap:.2rem;padding:.7rem .4rem;font-size:1.7rem;min-height:7rem;background:#26315f;color:var(--paper);border-radius:8px}.cart i{width:100%;max-width:6.5rem}.cart i svg{display:block;width:100%}.cart.me{background:var(--lamp);color:#2a1500}.cart small{font-size:1rem;line-height:1.25}
+.air{width:min(70vw,38dvh)}.air g{transform-origin:100px 176px;transform:scale(.3)}.air.pop g{display:none}.boss .front,.boss .hint,.boss.look .back{display:none}.boss.look .front,.boss.warn .hint{display:block}
+.slots{display:grid;grid-template-columns:repeat(8,1fr);gap:.3rem;width:100%;max-width:24rem}.slots i{height:4.4rem;border-radius:6px;background:#26315f;display:grid;place-content:center}.slots svg{display:block;height:4rem}#game .key{min-height:6.4rem;padding:.5rem}#game .key i{width:auto}#game .key svg{height:4.6rem;margin:auto}#game .three>button:not(.cart){padding:0}
+.pool{position:relative;flex:none;width:min(88vw,50dvh);aspect-ratio:1;border-radius:8px;border:.6rem solid #8a5a34;background:#2f94d8;overflow:hidden}.pool i{position:absolute;width:19%;pointer-events:none}.pool svg{display:block;width:100%}.pool .net{width:27%;transform:translate(-50%,-33%)}.net path[class]{display:none}.net.t1 .c1,.net.t2 .c2{display:block}
+.chest svg{display:block;width:min(38vw,20dvh)}.foot{display:grid;justify-items:center;gap:.5rem;width:100%}
 #lost{position:fixed;left:0;right:0;top:0;padding:calc(.8rem + env(safe-area-inset-top)) 1rem .8rem;background:#8a1010;color:#fff;text-align:center;font-size:1.1rem}
 #stop{justify-content:center}#stop p{font-size:1.5rem;line-height:1.45}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -187,7 +191,7 @@ const choose = k => { if (quick()) return; Sound.play('tap'); ship('act', { o: k
 function diff(d) { const e = $('diff'); e.className = d < 0 ? 'minus' : ''; const why = []; let s = 0; for (const [x, w] of V.book) { s += x; why.unshift(w); if (s === d) break } e.textContent = (d > 0 ? '+' : '−') + nyang(Math.abs(d)) + ' ' + (s === d ? why.join(', ') : V.book[0]?.[1] ?? ''); e.style.animation = 'none'; e.offsetWidth; e.style.animation = '' }
 
 // ---------- 화면 ----------
-const { TILES, SHOPS, STAGE, CARDS, GAMES } = Rule, name = i => i === V.me ? '나' : V.names[i], seats = () => [0, 1, 2, 3].filter(i => V.names[i]);
+const { TILES, SHOPS, STAGE, CARDS, GAMES, SKEWERS } = Rule, name = i => i === V.me ? '나' : V.names[i], seats = () => [0, 1, 2, 3].filter(i => V.names[i]);
 const tint = (e, c) => { e.style.setProperty('--t', c); return e };
 const opt = (o, cls, ...kids) => { const b = h('button', 'opt ' + cls, ...kids), k = V.ask.opts.indexOf(o); b.disabled = busy(); b.onclick = () => choose(k); return b };
 const line = (big, small) => h('span', '', big, small && h('small', '', small));
@@ -201,14 +205,14 @@ function draw() {
   if (V && shown !== n + ':' + (face?.n || 0)) { shown = n + ':' + (face?.n || 0); if (face?.img) { const im = new Image(); im.onload = () => cv.getContext('2d').drawImage(im, 0, 0, 256, 256); im.src = face.img } else baseFace(cv, n) }
   $('edit').hidden = !V; $('book').hidden = lobby;
   if (inGame) return play();
-  play.k = ''; const k = [V?.phase, V?.no, V?.stage, busy(), lobby && V?.names.filter(Boolean).length, V?.say].join(); if (scene.k !== k) { if ($('sheet').open) $('sheet').close(); if (scene.no !== V?.no) { at = performance.now(); if (my || scene.my) scrollTo(0, 0) } scene.k = k; scene.no = V?.no; scene.my = my; $('act').replaceChildren(...scene(lobby, my).flat().filter(Boolean)) }
+  play.k = ''; const k = [V?.phase, V?.no, V?.stage, busy(), lobby && V?.names.filter(Boolean).length, V?.goal, V?.say].join(); if (scene.k !== k) { if ($('sheet').open) $('sheet').close(); if (scene.no !== V?.no) { at = performance.now(); if (my || scene.my) scrollTo(0, 0) } scene.k = k; scene.no = V?.no; scene.my = my; $('act').replaceChildren(...scene(lobby, my).flat().filter(Boolean)) }
   if (!lobby) book();
 }
 // 지금 할 일
 function scene(lobby, my) {
   const big = t => h('p', 'big', t), sub = t => t && h('p', 'sub', t), opts = (cls, ...k) => h('div', 'opts ' + cls, ...k);
   if (!V) return [big('PC 화면에 들어가는 중')];
-  if (lobby) return [big(`${V.names.filter(Boolean).length}명 모였습니다`), sub('PC에서 시작을 누르세요')];
+  if (lobby) return [big(`${V.names.filter(Boolean).length}명 모였습니다`), sub('PC에서 시작을 누르세요'), sub(`${V.goal}바퀴를 먼저 도는 사람이 나오면 끝납니다`)];
   if (V.phase === 'over') return [big(V.rank[0].i === V.me ? '우승!' : V.rank.findIndex(r => r.i === V.me) + 1 + '등'), sub(V.say)];
   const a = V.ask, fresh = V.dice && V.rolls !== scene.rolled;
   if (V.got && V.stage === 'show') return [h('div', 'card new', CARDS[V.got][0], h('small', '', CARDS[V.got][1])), sub('나만 볼 수 있습니다')];
@@ -219,7 +223,7 @@ function scene(lobby, my) {
   scene.rolled = V.rolls; const o = a.opts, f = t => o.find(q => q.t === t), t = SHOPS[a.s], rate = Rule.hot(V), skip = text => opt(o[0], 'no', text);
   if (a.kind === 'turn') {
     const b = h('button', '', pic('dice', dieSvg(5) + dieSvg(2) + (a.dice > 2 ? dieSvg(4) : '')), h('span', '', busy() ? '던지는 중' : '눌러서 던지기')); b.id = 'roll'; b.disabled = busy(); b.onclick = () => choose(0);
-    return [big(a.jail ? '미아보호소' : '내 차례!'), sub(a.jail ? a.jail === 2 ? '같은 수가 나오면 나갑니다. 안 나와도 다음 차례에는 나갑니다.' : '같은 수가 나오면 나갑니다.' : a.half ? '이번 차례는 짓는 값이 절반' : V.round === V.rounds ? '마지막 라운드. 통행료 2배' : rate > 1 ? '막판 대목. 통행료와 상금 2배' : ''), b, f('bail') && opt(f('bail'), '', line('탈출비 내고 나가기'), h('b', '', nyang(200)))];
+    return [big(a.jail ? '미아보호소' : a.combo ? '더블! 한 번 더' : '내 차례!'), sub(a.jail ? a.jail === 2 ? '더블이 나오면 나갑니다. 안 나와도 다음 차례에는 나갑니다.' : '더블이 나오면 나갑니다.' : a.combo > 1 ? '또 더블이면 미아보호소로 갑니다' : a.half ? '이번 차례는 짓는 값이 절반' : Rule.last(V) ? '마지막 차례. 통행료 2배' : rate > 1 ? '막판 대목. 통행료와 상금 2배' : ''), b, f('bail') && opt(f('bail'), '', line('탈출비 내고 나가기'), h('b', '', nyang(200)))];
   }
   if (a.kind === 'build') return [big(t.name), sub(a.lv ? `지금 ${STAGE[a.lv]}` : '빈자리입니다. 가게를 열까요?'), a.half && sub('반값 공사 적용'), opts('', o.slice(1).map(q => opt(q, '', pic('', shopSvg(q.lv, t.color)), line(q.lv === a.lv + 1 ? STAGE[q.lv] : STAGE[q.lv] + '까지', `통행료 ${nyang(Rule.TOLL(t.price, q.lv) * rate)}`), h('b', '', nyang(q.cost)))), skip('안 짓기'))];
   if (a.kind === 'buy') return [big(`${V.names[a.to]}의 ${t.name}`), sub(`${STAGE[a.lv]}, 통행료 ${nyang(Rule.TOLL(t.price, a.lv) * rate)}. 사서 내 가게로 만들까요?`), opts('', opt(o[1], '', pic('', shopSvg(a.lv, t.color)), line('인수하기', `남는 돈 ${nyang(V.cash[V.me] - a.cost)}`), h('b', '', nyang(a.cost))), skip('안 사기'))];
@@ -228,8 +232,8 @@ function scene(lobby, my) {
     a.short > 0 && sub(f('sell') ? '팔 가게를 고르세요. 지은 값의 절반을 받습니다.' : '팔 가게가 없습니다. 있는 만큼만 내고 200냥을 받습니다.'),
     opts('', f('pay') && opt(f('pay'), 'go', nyang(a.amt) + ' 내기'), f('broke') && opt(f('broke'), 'go', nyang(f('broke').amt) + ' 내기'), o.filter(q => q.t === 'sell').map(q => opt(q, '', pic('', shopSvg(V.shops[q.s][0], SHOPS[q.s].color)), line(SHOPS[q.s].name + ' 팔기', STAGE[V.shops[q.s][0]]), h('b', '', '+' + nyang(q.gain)))), f('free') && opt(f('free'), '', line('통행료 면제 카드 쓰기', '돈을 안 냅니다')))];
   if (a.kind === 'draw') { const b = h('button', '', pic('', CAPSULE), h('span', '', busy() ? '나오는 중' : '눌러서 뽑기')); b.id = 'pull'; b.disabled = busy(); b.onclick = () => choose(0); return [big('뽑기 캡슐'), b] }
+  if (a.kind === 'dare') return [big('벌칙!'), h('div', 'card new', Rule.DARES[a.dare][0], h('small', '', Rule.DARES[a.dare][1])), sub('모두 앞에서 하고 나서 누르세요'), opts('', opt(f('done'), 'go', `해냈다! 박수값 ${Rule.CLAP}냥`), f('fine') && opt(f('fine'), 'no', `안 하고 벌금 ${nyang(f('fine').cost)} 내기`))];
   if (a.kind === 'drop') return [big('카드가 석 장입니다'), sub('두 장까지 가질 수 있습니다. 버릴 카드를 고르세요.'), opts('', o.map((q, k) => opt(q, '', line(CARDS[q.c][0] + (k === 2 ? ' (방금 뽑음)' : ''), CARDS[q.c][1]))))];
-  if (a.kind === 'pick') return [big(a.mult > 1 ? '큰 무대!' : '미니게임!'), sub(`모두 함께 할 게임을 고르세요${a.mult > 1 ? '. 상금 1.5배' : ''}`), opts('', o.map(q => opt(q, '', line(GAMES[q.id].name, GAMES[q.id].rule))))];
   if (a.kind === 'ride') return [big('툭툭'), sub('가고 싶은 가게를 고르세요'), Rule.SIDES.map((s, k) => [h('p', 'sub', s.name), opts('two', o.filter(q => q.t === 'ride' && SHOPS[q.s].k === k).map(q => { const t = SHOPS[q.s], [lv, w] = V.shops[q.s]; return tint(opt(q, '', line(t.name, !lv ? `빈자리 ${nyang(t.price)}` : w === V.me ? `내 ${STAGE[lv]}` : `${V.names[w]}, 통행료 ${nyang(Rule.tollOf(V, t))}`)), t.color) }))]), opts('', skip('안 타기'))].flat();
   return [];
 }
@@ -238,11 +242,11 @@ function book() {
   if (book.v === V.v + ':' + busy()) return; book.v = V.v + ':' + busy(); const i = V.me, my = Rule.owned(V, i), use = asked() && V.ask.kind === 'turn' ? V.ask.opts : [];
   const hand = h('div', '', [0, 1].map(k => { const c = V.cards[k]; if (!c) return h('div', 'card none', '빈 카드 자리'); const ok = use.some(q => q.c === c), b = h('button', 'card', CARDS[c][0], h('small', '', ok ? '지금 쓸 수 있음' : '눌러서 보기')); b.onclick = () => sheet(c); return b })); hand.id = 'cards';
   $('book').replaceChildren(
-    V.phase === 'over' ? '' : h('p', 'sub', `${V.round} / ${V.rounds} 라운드${Rule.hot(V) > 1 ? ', 통행료 2배' : ''}`),
+    V.phase === 'over' ? '' : h('p', 'sub', `${Rule.lapText(V)}${Rule.last(V) ? ', 모두 한 번씩만 더' : ''}${Rule.hot(V) > 1 ? ', 통행료 2배' : ''}`),
     V.phase === 'over' ? '' : hand,
     ...(V.phase === 'over' ? [paper('최종 순위', '', V.rank.map((r, k) => tint(h('li', '', h('i', 'dot'), h('span', '', `${k + 1}등 ${name(r.i)}`, h('small', '', `현금 ${nyang(r.cash)}, 가게 ${r.shops}곳`)), h('b', '', nyang(r.total))), css(r.i))))] : []),
     paper('내 가게', my.length + '곳', my.length ? my.map(t => { const [lv, , x] = V.shops[t.s]; return h('li', '', pic('', shopSvg(lv, t.color)), h('span', '', t.name, h('small', '', `${STAGE[lv]}${lv < 4 ? `, 다음 ${STAGE[lv + 1]} ${nyang(Rule.COST(t.price, lv + 1))}` : ''}${x ? ', 손님 몰이 중' : ''}`)), h('b', '', '받을 돈 ' + nyang(Rule.tollOf(V, t)))) }) : [h('li', '', '아직 없습니다. 빈자리에 도착하면 열 수 있습니다.')]),
-    V.phase === 'over' ? '' : paper('모두', `복고양이 ${nyang(V.pot)}`, seats().sort((a, b) => V.total[b] - V.total[a]).map(j => tint(h('li', '', h('i', 'dot'), h('span', '', name(j), h('small', '', `${V.jail[j] ? '미아보호소' : TILES[V.pos[j] % 40].name}, 가게 ${Rule.owned(V, j).length}곳, 카드 ${V.held[j]}장`)), h('b', '', nyang(V.cash[j]), h('small', '', '재산 ' + nyang(V.total[j])))), css(j)))),
+    V.phase === 'over' ? '' : paper('모두', `복고양이 ${nyang(V.pot)}`, seats().sort((a, b) => V.total[b] - V.total[a]).map(j => tint(h('li', '', h('i', 'dot'), h('span', '', name(j), h('small', '', `${V.jail[j] ? '미아보호소' : TILES[V.pos[j] % 40].name}, ${Rule.nth(V, j)}, 가게 ${Rule.owned(V, j).length}곳, 카드 ${V.held[j]}장`)), h('b', '', nyang(V.cash[j]), h('small', '', '재산 ' + nyang(V.total[j])))), css(j)))),
     paper('내 돈 기록', '', V.book.length ? V.book.map(([d, why]) => h('li', '', h('span', '', why), h('b', d < 0 ? 'minus' : 'plus', (d < 0 ? '−' : '+') + nyang(Math.abs(d))))) : [h('li', '', '아직 없습니다')]));
 }
 const paper = (title, side, rows) => h('div', 'paper', h('h2', '', title, side && h('small', '', side)), h('ul', '', rows));
@@ -258,32 +262,117 @@ function sheet(c) {
 const CAPSULE = '<svg viewBox="0 0 120 150"><circle cx="60" cy="52" r="46" fill="#dff1ff"/><g><circle cx="38" cy="74" r="12" fill="#e8344a"/><circle cx="62" cy="80" r="12" fill="#ffb814"/><circle cx="84" cy="72" r="12" fill="#2f7fe0"/><circle cx="50" cy="54" r="12" fill="#2fae6a"/><circle cx="74" cy="52" r="12" fill="#e8344a"/></g><circle cx="60" cy="52" r="46" fill="none" stroke="#7a1410" stroke-width="5"/><path d="M18 92h84l8 52H10z" fill="#fff3d6"/><circle cx="60" cy="112" r="13" fill="#c8321e"/><rect x="47" y="109" width="26" height="6" rx="3" fill="#fff3d6"/><rect x="44" y="130" width="32" height="14" fill="#4a1008"/></svg>';
 const DOUGH = '<svg viewBox="0 0 200 150"><path d="M30 104h140l-14 40H44z" fill="#8a5a34"/><ellipse cx="100" cy="104" rx="70" ry="16" fill="#a8743f"/><g class="dough"><path d="M52 104c0-34 22-46 48-46s48 12 48 46c0 10-96 10-96 0z" fill="#fff8ea"/><path d="M70 82c8-10 18-13 30-13" stroke="#e8d9bd" stroke-width="5" fill="none" stroke-linecap="round"/></g><g class="hammer"><rect x="94" y="34" width="104" height="9" rx="4" fill="#c99a5a"/><rect x="72" y="14" width="34" height="50" rx="6" fill="#6b4022"/></g></svg>';
 const PAN = '<svg viewBox="0 0 200 130"><ellipse cx="100" cy="92" rx="94" ry="30" fill="#23222b"/><ellipse cx="100" cy="86" rx="82" ry="23" fill="#3a3846"/><g class="cake"><ellipse cx="100" cy="82" rx="52" ry="17" fill="#8a4a16"/><ellipse cx="100" cy="76" rx="52" ry="17" fill="#e8a44a"/><path d="M72 74q28-12 56 0M80 82q20-8 40 0" stroke="#b86a1e" stroke-width="4" fill="none" stroke-linecap="round"/></g></svg>';
+const BALLOON = '<svg viewBox="0 0 200 200"><path d="M100 176q-9 8 0 16t0 14" stroke="#fff3d6" stroke-width="3" fill="none"/><g><path d="M92 176l8-14 8 14z" fill="#b8202c"/><ellipse cx="100" cy="88" rx="66" ry="78" fill="#e8344a"/><ellipse cx="76" cy="58" rx="13" ry="22" fill="#ff9aa6" transform="rotate(24 76 58)"/></g></svg>';
+const NET = '<svg viewBox="0 0 100 150"><path d="M50 92v52" stroke="#e8b33a" stroke-width="9" stroke-linecap="round"/><circle cx="50" cy="50" r="42" fill="#ffffffb8" stroke="#2f7fe0" stroke-width="7"/><path class="c1" d="M28 34l16 14-8 12 18 14" fill="none" stroke="#1c5f96" stroke-width="5"/><path class="c2" d="M72 26l-12 18 12 10-16 20-24-2" fill="none" stroke="#1c5f96" stroke-width="8"/></svg>';
+const fishSvg = c => `<svg viewBox="0 0 100 60"><path d="M34 30L4 8q10 22 0 44z" fill="${c}"/><path d="M52 14q8-14 24-10l-6 14zM52 46q8 12 20 10l-4-12z" fill="${c}"/><ellipse cx="60" cy="30" rx="34" ry="19" fill="${c}"/><ellipse cx="58" cy="36" rx="22" ry="9" fill="#fff6" /><circle cx="80" cy="25" r="5" fill="#fff"/><circle cx="81" cy="25" r="2.6" fill="#1c1418"/></svg>`;
+const coinSvg = v => { const r = { 500: 46, 100: 41, 50: 36, 10: 31 }[v], [a, b] = { 500: ['#f2be3a', '#a8741a'], 100: ['#d5d9e4', '#7d8496'], 50: ['#d99a5a', '#8a5426'], 10: ['#b8764a', '#6b3c1e'] }[v], q = r * .3; return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${r}" fill="${a}" stroke="${b}" stroke-width="6"/><path d="M${50 - q} ${50 - q}h${2 * q}v${2 * q}h${-2 * q}z" fill="#26315f" stroke="${b}" stroke-width="4"/></svg>` };
+// 가게 안의 사장님: 등 돌린 모습과 돌아본 모습
+const BOSS = '<svg viewBox="0 0 200 150"><path d="M10 20h180v14H10z" fill="#c8321e"/><path d="M10 34h22.5v12a11 11 0 0 1-22.5 0zM55 34h22.5v12a11 11 0 0 1-22.5 0zM100 34h22.5v12a11 11 0 0 1-22.5 0zM145 34h22.5v12a11 11 0 0 1-22.5 0z" fill="#c8321e"/><path d="M32.500 34H55v12a11 11 0 0 1-22.5 0zM77.500 34H100v12a11 11 0 0 1-22.5 0zM122.500 34H145v12a11 11 0 0 1-22.5 0zM167.500 34H190v12a11 11 0 0 1-22.500 0z" fill="#fff3d6"/><path d="M58 150q0-42 42-42t42 42z" fill="#2f7d5a"/><circle cx="100" cy="84" r="28" fill="#f2c79a"/><g class="back"><path d="M71 86a29 29 0 1 1 58 0q-6 24-29 24T71 86z" fill="#2a1a14"/><path d="M71 78q29-14 58 0v10q-29-12-58 0z" fill="#fff3d6"/><path d="M96 80l-10 18 12-8 10 10z" fill="#fff3d6"/></g><g class="front"><path d="M71 80a29 29 0 0 1 58 0z" fill="#2a1a14"/><path d="M71 74q29-12 58 0v9q-29-11-58 0z" fill="#fff3d6"/><path d="M82 86l14 5M118 86l-14 5" stroke="#2a1a14" stroke-width="4" stroke-linecap="round"/><circle cx="90" cy="95" r="3.6" fill="#1c1418"/><circle cx="110" cy="95" r="3.6" fill="#1c1418"/><path d="M91 106q9-6 18 0" stroke="#8a2418" stroke-width="4" fill="none" stroke-linecap="round"/></g><g class="hint"><path d="M150 62l6 26M166 66l-4 24" stroke="#ffcf5a" stroke-width="7" stroke-linecap="round"/><circle cx="158" cy="102" r="4.500" fill="#ffcf5a"/></g><rect x="6" y="132" width="188" height="18" fill="#8a5a34"/></svg>';
 function play() {
   const g = V.game, box = $('game'), n = V.me, k = V.no + g.step + (g.step === 'go' ? '' : g.done.join() + busy()); if (play.k === k) return; play.k = k; if (play.no !== V.no) { scrollTo(0, 0); at = performance.now() } play.no = V.no;
-  const info = GAMES[g.id], title = h('h1', '', info.name), others = h('ul', 'wait', seats().map(j => h('li', g.done[j] ? 'ok' : '', V.names[j] + (g.done[j] ? ' 됨' : '')))); box.onpointerdown = null; box.className = 'scroll';
-  if (g.step === 'ready') { const b = h('button', 'main', g.done[n] || busy() ? '기다리는 중' : '준비 됐음'); b.style.marginTop = 0; b.disabled = g.done[n] || busy(); b.onclick = () => { Sound.play('tap'); ship('game', { x: 0 }) }; return box.replaceChildren(title, h('p', 'big', info.rule), h('p', 'sub', `1등 상금 ${nyang(Rule.won(Rule.PRIZE[seats().length][0] * g.mult) * Rule.hot(V) * (V.twice ? 2 : 1))}${V.twice ? ' (상금 두 배 카드)' : ''}`), b, others) }
-  if (g.step === 'result') { const r = g.res.find(r => r.i === n); return box.replaceChildren(title, h('p', 'num small', r.x === null ? '기록 없음' : r.rank + '등'), h('p', 'big', r.prize ? '+' + nyang(r.prize) : '상금 없음'), paper('순위', '', g.res.map(r => tint(h('li', '', h('i', 'dot'), h('span', '', `${r.rank}등 ${name(r.i)}`, h('small', '', r.x === null ? '기록 없음' : info.unit(r.x))), h('b', '', r.prize ? '+' + nyang(r.prize) : '0냥')), css(r.i))))) }
+  const info = GAMES[g.id], title = h('h1', '', info.name), others = h('ul', 'wait', seats().map(j => h('li', g.done[j] ? 'ok' : '', V.names[j] + (g.done[j] ? ' 됨' : '')))); hands(box); box.className = 'scroll';
+  if (g.step === 'ready') { const b = h('button', 'main', g.done[n] || busy() ? '기다리는 중' : '준비 됐음'); b.style.marginTop = 0; b.disabled = g.done[n] || busy(); b.onclick = () => { Sound.play('tap'); ship('game', { x: 0 }) }; return box.replaceChildren(title, h('p', 'big', info.rule), h('p', 'sub', (g.id === 'auction' ? `상자 속은 0~${nyang(g.top)}` : `1등 상금 ${nyang(Rule.won(Rule.PRIZE[seats().length][0] * g.mult) * Rule.hot(V) * (V.twice ? 2 : 1))}`) + (V.twice ? ' (상금 두 배 카드)' : '')), b, others) }
+  if (g.step === 'result') { const r = g.res.find(r => r.i === n); return box.replaceChildren(title, h('p', 'num small', r.x === null ? '기록 없음' : placeOf(g, r)), h('p', 'big', gainOf(r)), h('p', 'sub', Rule.answer(g)), paper('순위', '', g.res.map(r => tint(h('li', '', h('i', 'dot'), h('span', '', `${placeOf(g, r)} ${name(r.i)}`, h('small', '', r.x === null ? '기록 없음' : info.unit(r.x))), h('b', '', r.prize ? gainOf(r) : '0냥')), css(r.i))))) }
   if (g.id === 'cart') return cart(g, box, title);
   if (g.done[n]) return box.replaceChildren(title, h('p', 'big', '기록을 보냈습니다. 다른 사람을 기다리는 중'));   // 하고 나서 새로 고쳤을 때
-  const no = V.no, t0 = performance.now() + Rule.COUNTDOWN, num = h('p', 'num', '3'), tip = h('p', 'big', ''), toy = pic('toy', g.id === 'mash' ? DOUGH : PAN), bar = h('i', 'bar'), live = () => V?.no === no && V.game?.step === 'go' && joined;
-  box.className = ''; let hits = 0, told = 0, over = false, left = 4;
-  const beat = t => { const n = Math.max(0, Math.ceil(-t / 1000)); if (n < left) { left = n; Sound.play(n ? 'tick' : 'go') } };   // 시작 신호는 자기 휴대폰이 낸다. PC 가 내면 통신이 늦은 만큼 손해를 본다
-  const when = e => Math.abs(performance.now() - e.timeStamp) < 1000 ? e.timeStamp - t0 : performance.now() - t0;   // 누른 시각. 시계 기준이 다른 브라우저면 지금 시각을 쓴다
-  const wait = text => { over = true; box.onpointerdown = null; tip.textContent = text };
-  if (g.id === 'mash') {
-    tip.textContent = '화면을 마구 두드리세요'; box.replaceChildren(title, num, toy, tip); bar.style.transform = 'scaleX(1)'; box.append(bar);
-    box.onpointerdown = e => { const t = when(e); if (t < 0 || t >= Rule.MASH) return; num.textContent = ++hits; Sound.play('hit'); toy.classList.add('hit'); setTimeout(() => toy.classList.remove('hit'), 60) };
-    (function tick() {
-      if (!live() || over) return; const t = performance.now() - t0; beat(t);
-      if (t < 0) num.textContent = Math.ceil(-t / 1000); else { if (!hits) num.textContent = '시작!'; bar.style.transform = `scaleX(${Math.max(0, 1 - t / Rule.MASH)})` }
-      if (t >= Rule.MASH) { num.textContent = hits; Sound.play('end'); wait(`${hits}번 쳤습니다`); navigator.vibrate?.(200); return ship('game', { x: Math.min(400, hits) }) }
-      if (t > 0 && t - told > 500) { told = t; tell('live', { no, n: hits }) } setTimeout(tick, 40);
-    })();
-  } else {
-    tip.textContent = `${g.sec}초를 속으로 세세요`; box.replaceChildren(title, num, toy, tip);
-    box.onpointerdown = e => { const t = Math.round(when(e)); if (t < 0) return; Sound.play('flip'); const off = t - g.sec * 1000; num.className = 'num small'; num.textContent = (t / 1000).toFixed(2) + '초'; toy.classList.add('done'); wait(`${(Math.abs(off) / 1000).toFixed(2)}초 ${off < 0 ? '빨랐습니다' : '늦었습니다'}`); ship('game', { x: Math.min(60000, Math.abs(off)) }) };
-    (function tick() { if (!live() || over) return; const t = performance.now() - t0; beat(t); if (t < 0) { num.textContent = Math.ceil(-t / 1000); setTimeout(tick, 40) } else { num.className = 'num small'; num.textContent = '지금부터!'; tip.textContent = `${g.sec}초가 됐다 싶을 때 화면을 누르세요`; setTimeout(() => { if (live() && !over) num.textContent = '…' }, 900) } })();
-  }
+  if (g.id === 'auction') return bid(g, box, title);
+  const no = V.no, t0 = performance.now() + Rule.COUNTDOWN, num = h('p', 'num', '3'), tip = h('p', 'big', ''), bar = h('i', 'bar'), live = () => V?.no === no && V.game?.step === 'go' && joined;
+  let over = false, left = 4, told = 0; box.className = '';
+  PLAY[g.id]({
+    g, info, box, title, num, tip, bar,
+    clock: () => performance.now() - t0,
+    when: e => Math.abs(performance.now() - e.timeStamp) < 1000 ? e.timeStamp - t0 : performance.now() - t0,   // 누른 시각. 시계 기준이 다른 브라우저면 지금 시각을 쓴다
+    drain: q => bar.style.transform = `scaleX(${Math.min(1, Math.max(0, 1 - q))})`,
+    share: x => { const t = performance.now(); if (t - told > 500) { told = t; tell('live', { no, n: x }) } },        // PC 막대에 보여 줄 중간 기록
+    end: (x, text) => { if (over) return; over = true; hands(box); box.querySelectorAll('button').forEach(b => b.disabled = true); tip.textContent = text; ship('game', { x }) },
+    // 시작 신호는 자기 휴대폰이 낸다. PC 가 내면 통신이 늦은 만큼 손해를 본다. 시작한 뒤에는 f(지난 시간)를 계속 부른다
+    loop: f => (function tick() { if (!live() || over) return; const t = performance.now() - t0, n = Math.max(0, Math.ceil(-t / 1000)); if (n < left) { left = n; Sound.play(n ? 'tick' : 'go') } if (t < 0) num.textContent = n; else f(t); if (!over) setTimeout(tick, 40) })(),
+  });
+}
+const hands = (box, down = null, move = null, up = null) => { box.onpointerdown = down; box.onpointermove = move; box.onpointerup = box.onpointercancel = up };
+const word = (e, text, small = true) => { e.className = small ? 'num small' : 'num'; e.textContent = text };
+// 게임마다: 화면을 채우고, 손을 받고, 끝나면 end(기록, 한마디)
+const PLAY = {
+  mash({ info, box, title, num, tip, bar, when, drain, share, end, loop }) {
+    let hits = 0; const toy = pic('toy', DOUGH); tip.textContent = '화면을 마구 두드리세요'; box.replaceChildren(title, num, toy, tip, bar);
+    hands(box, e => { const t = when(e); if (t < 0 || t >= info.ms) return; num.textContent = ++hits; Sound.play('hit'); toy.classList.add('hit'); setTimeout(() => toy.classList.remove('hit'), 60) });
+    loop(t => { if (!hits) num.textContent = '시작!'; drain(t / info.ms); share(hits); if (t >= info.ms) { num.textContent = hits; Sound.play('end'); navigator.vibrate?.(200); end(Math.min(400, hits), `${hits}번 쳤습니다`) } });
+  },
+  flip({ g, box, title, num, tip, when, end, loop }) {
+    const toy = pic('toy', PAN); tip.textContent = `${g.sec}초를 속으로 세세요`; box.replaceChildren(title, num, toy, tip);
+    hands(box, e => { const t = Math.round(when(e)); if (t < 0) return; Sound.play('flip'); const off = t - g.sec * 1000; word(num, (t / 1000).toFixed(2) + '초'); toy.classList.add('done'); end(Math.min(Rule.NO, Math.abs(off)), `${(Math.abs(off) / 1000).toFixed(2)}초 ${off < 0 ? '빨랐습니다' : '늦었습니다'}`) });
+    loop(t => { word(num, t < 900 ? '지금부터!' : '…'); tip.textContent = `${g.sec}초가 됐다 싶을 때 화면을 누르세요` });
+  },
+  // PC 가 꼬치를 다 보여 준 뒤에 누르는 단추가 나온다
+  order({ info, box, title, num, tip, bar, drain, end, loop }) {
+    const mine = [], slots = Array.from({ length: 8 }, () => h('i')), row = h('div', 'slots', slots), back = h('button', 'quiet', '하나 지우기'); let on = false;
+    const paint = () => slots.forEach((e, k) => e.innerHTML = mine[k] ? skewSvg(mine[k]) : ''), send = () => end(slots.reduce((v, _, k) => v * 6 + (mine[k] || 0), 0), '보냈습니다');
+    const keys = h('div', 'opts three', SKEWERS.slice(1).map((w, k) => { const b = h('button', 'cart key', pic('', skewSvg(k + 1)), h('small', '', w)); b.onclick = () => { if (mine.length > 7) return; Sound.play('note', k + 1); mine.push(k + 1); paint(); if (mine.length > 7) send() }; return b }));
+    back.onclick = () => { Sound.play('tap'); mine.pop(); paint() }; tip.textContent = 'PC 화면에 나오는 꼬치 순서를 외우세요'; box.replaceChildren(title, num, tip, bar);
+    loop(t => { if (t < info.show) return word(num, 'PC를 보세요'); if (!on) { on = true; tip.textContent = '순서대로 누르세요'; box.replaceChildren(title, tip, row, keys, back, bar) } drain((t - info.show) / info.ms); if (t >= info.show + info.ms) send() });
+  },
+  count({ info, box, title, num, tip, bar, drain, end, loop }) {
+    let n = 0, on = false; const less = h('button', 'quiet', '하나 빼기'), done = h('button', 'main', '다 셌음'), foot = h('div', 'foot', less); done.style.marginTop = 0; done.onclick = () => { Sound.play('tap'); send() };
+    const send = () => end(n, `${n}개라고 적었습니다`), add = d => { if (!on) return; n = Math.min(99, Math.max(0, n + d)); Sound.play('tap'); word(num, n, false) }; less.onclick = () => add(-1);
+    tip.textContent = 'PC 화면에 빨간 등불이 보일 때마다 여기를 누르세요'; box.replaceChildren(title, num, tip, foot, bar); hands(box, e => e.target.closest('button') || add(1));
+    loop(t => { if (!on) { on = true; word(num, 0, false) } drain((t - info.show) / info.ms); if (t >= info.show && !done.isConnected) { tip.textContent = '모두 지나갔습니다. 틀렸으면 고치세요'; foot.prepend(done) } if (t >= info.show + info.ms) send() });
+  },
+  // 시작하기 전부터 누르고 있어도 된다. 시작하는 순간부터 커진다
+  balloon({ g, info, box, title, num, tip, bar, drain, end, loop }) {
+    const toy = pic('toy air', BALLOON), skin = toy.querySelector('g'), cm = () => (size / 100).toFixed(1) + 'cm'; let held = false, from = 0, size = 0;
+    const stop = () => { Sound.play('ok'); end(Math.max(1, Math.round(size)), `${cm()}에서 멈췄습니다`) }; tip.textContent = '화면을 꾹 누르고 있으면 커집니다'; box.replaceChildren(title, num, toy, tip, bar);
+    hands(box, () => held = true, null, () => { held = false; if (from) stop() });
+    loop(t => {
+      if (held && !from) { from = performance.now(); tip.textContent = '터지기 전에 손을 떼세요' } if (from) { size = Math.min(g.pop, performance.now() - from); skin.style.transform = `scale(${.3 + size / 9500 * .95})` } word(num, from ? cm() : '누르세요!'); drain(t / info.ms);
+      if (from && size >= g.pop) { word(num, '펑!'); toy.classList.add('pop'); Sound.play('pop'); navigator.vibrate?.(300); return end(0, `${cm()}에서 터졌습니다`) }
+      if (t >= info.ms) from ? stop() : end(0, '불지 않았습니다');
+    });
+  },
+  change({ g, info, box, title, num, tip, bar, clock, drain, end, loop }) {
+    let k = 0, sum = 0, on = false; const goal = h('p', 'sub', ''), again = h('button', 'quiet', '처음부터 다시'), show = text => { goal.textContent = `${k + 1} / 3번째 거스름돈 ${nyang(g.sums[k])}`; word(num, nyang(sum)); tip.textContent = text };
+    const add = v => { sum += v; if (sum > g.sums[k]) { sum = 0; Sound.play('caught'); return show('넘쳤습니다. 0냥부터 다시') } if (sum < g.sums[k]) { Sound.play('tap'); return show(`${nyang(g.sums[k] - sum)} 더`) } Sound.play('coin'); sum = 0; if (++k > 2) return end(Math.min(Rule.NO - 1, Math.round(clock())), '세 번 모두 맞췄습니다'); show('맞았습니다. 다음 손님') };
+    const coins = h('div', 'opts two', [500, 100, 50, 10].map(v => { const b = h('button', 'cart key', pic('', coinSvg(v)), h('small', '', v + '냥')); b.onclick = () => add(v); return b })); again.onclick = () => { sum = 0; Sound.play('tap'); show('0냥부터 다시') };
+    tip.textContent = '동전을 눌러 금액을 딱 맞추세요'; box.replaceChildren(title, num, tip, bar);
+    loop(t => { if (!on) { on = true; goal.className = 'big'; box.replaceChildren(title, goal, num, tip, coins, again, bar); show('동전을 누르세요') } drain(t / info.ms); if (t >= info.ms) end(Rule.NO, '시간이 다 됐습니다') });
+  },
+  // 거리는 모두 연못 폭을 1 로 본 값. 물고기 위에 HOLD 초 머물면 뜬다. FAST 보다 빨리 끌면 그만큼 뜰채가 상한다
+  fish({ info, box, title, num, tip, bar, drain, share, end, loop }) {
+    const FAST = 1, HOLD = .55, REACH = .13, pool = h('div', 'pool'), net = pic('net', NET), cut = v => Math.min(.94, Math.max(.06, v)), R = Math.random; let hand = null, pos = null, hp = 100, n = 0, last = 0, v = 0;
+    const list = Array.from({ length: 5 }, (_, k) => ({ e: pic('', fishSvg(['#ff5a1a', '#ff8a3c', '#e8344a'][k % 3])), x: .15 + R() * .7, y: .15 + R() * .7, a: R() * 7, s: .1 + R() * .14, hold: 0 })); pool.append(...list.map(f => f.e), net); net.hidden = true;
+    const aim = e => { const r = pool.getBoundingClientRect(); hand = { x: cut((e.clientX - r.left) / r.width), y: cut((e.clientY - r.top) / r.height - .12) } };   // 손가락에 가리지 않게 조금 위에 둔다
+    tip.textContent = '뜰채를 금붕어에 살살 대세요'; box.replaceChildren(title, num, pool, tip, bar); hands(box, e => { aim(e); pos = { ...hand }; v = 0 }, e => hand && aim(e), () => hand = null);
+    loop(t => {
+      const dt = Math.min(.12, (t - last) / 1000); last = t; net.hidden = !hand; drain(t / info.ms);
+      if (hand) { v = v * .5 + Math.hypot(hand.x - pos.x, hand.y - pos.y) / Math.max(dt, .02) * .5; pos = { ...hand }; if (v > FAST) hp -= (v - FAST) * dt * 60; net.style.left = pos.x * 100 + '%'; net.style.top = pos.y * 100 + '%' }
+      for (const f of list) {
+        f.a += (R() - .5) * dt * 6; f.x += Math.cos(f.a) * f.s * dt; f.y += Math.sin(f.a) * f.s * dt; if (f.x !== cut(f.x)) f.a = Math.PI - f.a; if (f.y !== cut(f.y)) f.a = -f.a; f.x = cut(f.x); f.y = cut(f.y);
+        f.hold = hand && v < FAST * .8 && Math.hypot(f.x - pos.x, f.y - pos.y) < REACH ? f.hold + dt : 0;
+        if (f.hold > HOLD) { n++; hp -= 7; Sound.play('splash'); navigator.vibrate?.(40); Object.assign(f, { x: R() < .5 ? .06 : .94, y: .1 + R() * .8, hold: 0 }) }
+        f.e.style.cssText = `left:${f.x * 100}%;top:${f.y * 100}%;transform:translate(-50%,-50%) scale(${f.hold ? 1.15 : 1},${(f.hold ? 1.15 : 1) * (Math.cos(f.a) < 0 ? -1 : 1)}) rotate(${Math.cos(f.a) < 0 ? -f.a : f.a}rad)`;
+      }
+      net.className = 'net' + (hp < 65 ? ' t1' : '') + (hp < 30 ? ' t2' : ''); word(num, n + '마리'); tip.textContent = v > FAST ? '너무 빠릅니다!' : `뜰채 ${Math.max(0, Math.ceil(hp))}%`; share(n);
+      if (hp <= 0) { Sound.play('caught'); navigator.vibrate?.(200); return end(n, `뜰채가 찢어졌습니다. ${n}마리`) } if (t >= info.ms) { Sound.play('end'); end(n, `${n}마리 떴습니다`) }
+    });
+  },
+  // 돌아보는 시각(g.look)은 모두 같고, 들켰는지는 자기 휴대폰이 잰다. 걷는 시간 9초면 도착한다
+  run({ g, info, box, title, num, tip, bar, clock, share, end, loop }) {
+    const toy = pic('toy boss', BOSS), WALK = 9, GRACE = 220; let held = false, p = 0, last = 0, k = 0, from = 0, free = 0; bar.style.transform = 'scaleX(0)';
+    tip.textContent = '꾹 누르면 걷고, 돌아보면 손을 떼세요'; box.replaceChildren(title, num, toy, tip, bar); hands(box, () => held = true, null, () => held = false);
+    loop(t => {
+      const dt = Math.min(.12, (t - last) / 1000); last = t; while (t >= from + g.look[k] && k < g.look.length - 1) from += g.look[k++]; const look = k % 2, warn = !look && from + g.look[k] - t < 450;
+      toy.className = 'toy boss' + (look ? ' look' : warn ? ' warn' : '');
+      if (look && held && t - from > GRACE) { held = false; free = t + 1200; p = Math.max(0, p - 25); Sound.play('caught'); navigator.vibrate?.(200) } else if (held && !look) p += dt * 100 / WALK;
+      word(num, Math.min(100, Math.floor(p)) + '%'); bar.style.transform = `scaleX(${Math.min(1, p / 100)})`; tip.textContent = t < free ? '들켰습니다! 25% 뒤로' : look ? '멈추세요!' : warn ? '돌아볼 것 같습니다' : held ? '살금살금' : '지금입니다. 꾹 누르세요'; share(Math.min(100, Math.floor(p)));
+      if (p >= 100) { Sound.play('prize'); return end(Math.round(clock()), `${(t / 1000).toFixed(2)}초에 도착했습니다`) } if (t >= info.ms) { Sound.play('end'); end(Rule.NO, '도착하지 못했습니다') }
+    });
+  },
+};
+// 비밀 경매: 귀띔은 사람마다 다르다
+function bid(g, box, title) {
+  const cash = V.cash[V.me]; let x = 0; const num = h('p', 'num small'), left = h('p', 'sub'), go = h('button', 'main'), again = h('button', 'quiet', '지우기'), tip = h('p', 'big', `귀띔: 상자 속은 ${nyang(g.tip)}쯤`);
+  const add = h('div', 'opts three', [10, 50, 100].map(v => { const b = h('button', '', '+' + v); b.onclick = () => { x = Math.min(cash - cash % 10, x + v); Sound.play('tap'); paint() }; return b })), paint = () => { num.textContent = nyang(x); left.textContent = `내 돈 ${nyang(cash)} 중에서`; go.textContent = x ? '이 값으로 적기' : '안 사기' };
+  go.style.marginTop = 0; go.onclick = () => { if (busy() || quick()) return; Sound.play('ok'); [...add.children, go, again].forEach(b => b.disabled = true); tip.textContent = '적었습니다. 다른 사람을 기다리는 중'; ship('game', { x }) }; again.onclick = () => { x = 0; Sound.play('tap'); paint() };
+  paint(); box.replaceChildren(title, pic('chest', chestSvg), tip, h('p', 'sub', `진짜와 ${nyang(g.top / 4)}까지 다를 수 있습니다`), num, left, add, go, again);
 }
 function cart(g, box, title) {
   const n = V.me, open = g.step === 'reveal', mine = g.pick[n], tip = h('p', 'big', open ? mine === null ? '못 골랐습니다' : g.won[n] ? `혼자 골랐습니다! +${g.won[n]}점` : '겹쳤습니다. 0점' : g.done[n] ? '골랐습니다. 다른 사람을 기다리는 중' : '하나를 몰래 고르세요');
