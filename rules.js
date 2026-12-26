@@ -84,7 +84,7 @@ const lapText = S => `${Math.min(S.goal, Math.floor(lead(S) / 40) + 1)} / ${S.go
 const minutes = (n, goal) => Math.max(5, Math.round([0, 5, 7, 9, 11][n] * goal / 5) * 5);   // 예상 시간(분). 한 바퀴에 걸리는 시간은 test/rules.js 가 봇으로 잰 값
 function begin(S, rnd = Math.random) {
   const p = who(S), n = p.length, deck = shuffle(SHOPS.map(t => t.s), rnd);
-  Object.assign(S, { phase: 'play', pot: 200, dry: 0, played: false, combo: 0, dares: [], games: [], recent: '', pos: zero(0), from: 0, jail: zero(0), cash: zero(0), wins: zero(0), book: [[], [], [], []], cards: [[], [], [], []], twice: zero(false), got: null, game: null, rank: null, dice: null, rolls: 0, shops: SHOPS.map(() => [0, 0, 0]) });
+  Object.assign(S, { phase: 'play', pot: 200, dry: 0, played: false, combo: 0, dares: [], games: [], recent: '', pos: zero(0), from: 0, jail: zero(0), cash: zero(0), wins: zero(0), book: [[], [], [], []], cards: [[], [], [], []], twice: zero(false), got: null, vote: null, game: null, rank: null, dice: null, rolls: 0, shops: SHOPS.map(() => [0, 0, 0]) });
   p.forEach((i, k) => { S.cash[i] = 600 + 100 * k; for (let j = 0; j < DEAL[n]; j++) S.shops[deck.pop()] = [1, i, 0] });
   S.turn = p[0]; turnStart(S);
 }
@@ -144,10 +144,16 @@ function act(S, i, no, k, rnd = Math.random) {
     const all = Object.keys(CARDS), c = all[rnd() * all.length | 0]; S.cards[i].push(c); S.got = c;
     S.cards[i].length > 2 ? (S.say = `${me}: 카드가 석 장. 한 장 버리는 중`, ask(S, i, 'drop', S.cards[i].map(c => ({ t: 'drop', c })), { d: 2 })) : show(S, `${me}: 비밀 카드를 뽑음`, 4500);
   }
-  else if (o.t === 'done') { money(S, i, CLAP, '벌칙 박수값'); show(S, `${me}: 벌칙 성공! 박수값 ${CLAP}냥`, 2600) }
+  else if (o.t === 'done') Object.assign(S, { stage: 'vote', no: S.no + 1, vote: { who: i, dare: q.dare, by: zero(null) }, ask: null, say: `${me}의 ${DARES[q.dare][0]}, 잘했나요?` });
   else if (o.t === 'fine') { money(S, i, -o.cost, '벌칙 벌금'); S.pot += o.cost; show(S, `${me}: 벌칙 대신 벌금 ${o.cost}냥`, 2600) }
   else if (o.t === 'drop') { S.cards[i].splice(k, 1); S.got = null; show(S, `${me}: 카드 한 장 버림`, 1200) }
   return true;
+}
+// 벌칙 투표: 모두가 1(잘했다)이나 0(못했다)을 고른다. 잘했다가 더 많아야 통과. 같은 수면 실패라서 둘이 할 때도 본인 표만으로는 통과하지 못한다
+function voted(S) {
+  const { who: i, by } = S.vote, n = x => by.filter(y => y === x).length, fine = Math.min(FINE, S.cash[i]), ok = S.vote.ok = n(1) > n(0);
+  if (ok) money(S, i, CLAP, '벌칙 박수값'); else { money(S, i, -fine, '벌칙 벌금'); S.pot += fine }
+  show(S, `${nick(S, i)}: 벌칙 ${ok ? `성공! 박수값 ${CLAP}냥` : `실패, 벌금 ${fine}냥`}`, 4500);
 }
 /* ───────── 도착 ───────── */
 // 미니게임은 무작위로 정한다. 열 개가 다 나올 때까지 같은 것은 안 나온다
@@ -202,10 +208,11 @@ function openGame(S, id, mult = 1, rnd = Math.random) {
   if (id === 'run') g.look = Array.from({ length: 26 }, (_, k) => k % 2 ? any(1000, 1800) : any(1500, 3500));   // 등 돌린 시간, 보는 시간을 번갈아
   Object.assign(S, { stage: 'game', no: S.no + 1, ask: null, dice: null, say: '미니게임: ' + GAMES[id].name });
 }
-const waiting = S => S.stage === 'game' && ['ready', 'go'].includes(S.game.step) ? who(S).filter(i => !S.game.done[i]) : [];
+const waiting = S => S.stage === 'vote' ? who(S).filter(i => S.vote.by[i] === null) : S.stage === 'game' && ['ready', 'go'].includes(S.game.step) ? who(S).filter(i => !S.game.done[i]) : [];
 const gameMs = ({ step, id, sec = 0 }) => step === 'ready' ? 25000 : step === 'reveal' ? 5000 : step === 'result' ? 7000 : COUNTDOWN + sec * 1000 + (GAMES[id].show || 0) + GAMES[id].ms + 5000;
 function gameIn(S, i, no, x) {
   const g = S.game; if (no !== S.no || !waiting(S).includes(i)) return false;
+  if (S.stage === 'vote') return (x === 0 || x === 1) && (S.vote.by[i] = x, true);
   if (g.step === 'go') {
     if (!Number.isSafeInteger(x) || x < 0 || x > ({ cart: g.carts?.length - 1, mash: 400, order: 6 ** 8 - 1, count: 99, fish: 99, auction: S.cash[i] }[g.id] ?? NO)) return false;
     if (g.id === 'cart') g.pick[i] = x;
@@ -214,6 +221,7 @@ function gameIn(S, i, no, x) {
   g.done[i] = true; return true;
 }
 function gameNext(S, rnd = Math.random) {
+  if (S.stage === 'vote') return voted(S);
   const g = S.game, p = who(S), better = GAMES[g.id].better; S.no++;
   const deal = () => { g.carts = shuffle([10, 20, 30, 40, 50, 60, 70, 80, 90], rnd).slice(0, p.length + 1); g.pick = zero(null) };
   if (g.step === 'result') { g.res = null; S.game = null; return next(S, rnd) }
@@ -236,6 +244,7 @@ function gameNext(S, rnd = Math.random) {
 /* ───────── 다음 차례와 끝 ───────── */
 function step(S, rnd = Math.random) { S.stage === 'move' ? land(S, rnd) : S.stage === 'show' && next(S, rnd) }
 function next(S, rnd) {
+  S.vote = null;
   if (S.combo && !S.jail[S.turn]) return turnStart(S); S.combo = 0;                     // 더블: 같은 사람이 한 번 더
   const p = who(S), k = p.indexOf(S.turn) + 1;
   if (k >= p.length) {
@@ -255,10 +264,11 @@ function view(S, i) {
   const { turn, stage, dice, rolls, say, from, pot, pos, jail, cash, shops, rank, game: g } = S, a = S.ask;
   Object.assign(o, { turn, stage, dice, rolls, say, from, pot, pos, jail, cash, shops, rank, total: S.seats.map((q, j) => q ? asset(S, j) : 0), held: S.cards.map(c => c.length), cards: S.cards[i], book: S.book[i], twice: S.twice[i], got: S.turn === i ? S.got : null, ask: a && (a.who === i ? a : { who: a.who, kind: a.kind }) });
   if (stage === 'move') o.pos = pos.map((p, j) => j === turn ? S.from : p);             // 말이 도착하기 전에 휴대폰이 먼저 알려 주지 않게
+  if (S.vote) o.vote = { ...S.vote, by: stage === 'vote' ? S.vote.by.map((x, j) => j === i ? x : null) : S.vote.by };   // 남의 표는 끝난 뒤에
   if (g) o.game = { ...g, pick: g.step === 'reveal' || !g.pick ? g.pick : g.pick.map((x, j) => j === i ? x : null), score: g.id === 'cart' || g.step === 'result' ? g.score : zero(null), tip: g.tip?.[i] };
   if (g && g.step !== 'result') ['seq', 'n', 'm', 'box'].forEach(k => delete o.game[k]);   // 정답은 끝난 뒤에
   return o;
 }
-return { TILES, SHOPS, SIDES, STAGE, CARDS, DARES, CLAP, GAMES, PRIZE, COUNTDOWN, SKEWERS, NO, answer, TOLL, COST, BUYOUT, worth, won, fresh, begin, act, step, view, who, owned, asset, tollOf, waiting, gameIn, gameNext, gameMs, openGame, turnStart, hot, last, lead, lapOf, lapText, nth, minutes, rankOf };
+return { TILES, SHOPS, SIDES, STAGE, CARDS, DARES, CLAP, FINE, VOTE: 20000, GAMES, PRIZE, COUNTDOWN, SKEWERS, NO, answer, TOLL, COST, BUYOUT, worth, won, fresh, begin, act, step, view, who, owned, asset, tollOf, waiting, gameIn, gameNext, gameMs, openGame, turnStart, hot, last, lead, lapOf, lapText, nth, minutes, rankOf };
 })();
 if (typeof module !== 'undefined') module.exports = Rule;

@@ -55,12 +55,18 @@ body.play #say{left:50%;transform:translateX(-50%);top:1.2rem;width:max-content;
 #game ol{list-style:none;padding:0;margin-top:1rem;display:grid;gap:.5rem}#game li{display:flex;align-items:center;gap:1rem;font-size:clamp(1.3rem,1.9vw,2rem);text-align:left;position:relative;padding:.35rem .9rem;border-radius:6px;background:#2a150012;overflow:hidden}#game li>*{position:relative}#game li canvas{position:relative;width:3rem;height:3rem;border-radius:50%;border:.2rem solid var(--c);flex:none}#game li span{flex:1}#game li b{font-weight:400}#game li small{font-size:.7em;color:#6b4a2c;margin-left:.6rem}
 #game li .fill{position:absolute;inset:0 auto 0 0;width:100%;transform:scaleX(0);transform-origin:left;transition:transform .5s linear;background:var(--c);opacity:.45}
 .carts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:1rem;margin-top:.6rem}.carts div{display:grid;justify-items:center;align-content:start;font-size:clamp(1.3rem,2vw,2.1rem)}.carts i{width:100%;max-width:9rem}.carts svg{display:block;width:100%}.carts canvas{position:static;width:3.4rem;height:3.4rem;border-radius:50%;border:.25rem solid var(--c);margin-top:.3rem}
-#dice b{position:absolute;left:50%;bottom:105%;transform:translateX(-50%);font-weight:400;font-size:clamp(2.4rem,4.4vw,4.6rem);white-space:nowrap;color:var(--lamp);text-shadow:0 .3rem 0 #8a1a10,0 0 2rem #0b1026;animation:dbl .45s 1.1s ease-out both}@keyframes dbl{from{transform:translateX(-50%) scale(.2);opacity:0}60%{transform:translateX(-50%) scale(1.25)}}
-.dare{display:flex;align-items:center;justify-content:center;gap:1rem;margin:1.2rem 0;font-size:clamp(1.8rem,2.8vw,3rem)}.dare canvas{position:static;width:clamp(6rem,10vw,10rem);height:auto;aspect-ratio:1;border-radius:50%;border:.4rem solid var(--c)}
+body.air #dice.double::after{content:"더블!";position:absolute;left:50%;bottom:105%;transform:translateX(-50%);font-weight:400;font-size:clamp(2.4rem,4.4vw,4.6rem);white-space:nowrap;color:var(--lamp);text-shadow:0 .3rem 0 #8a1a10,0 0 2rem #0b1026;animation:dbl .45s 1.1s ease-out both}@keyframes dbl{from{transform:translateX(-50%) scale(.2);opacity:0}60%{transform:translateX(-50%) scale(1.25)}}
+.dare{display:flex;align-items:center;justify-content:center;gap:1rem;margin:1.2rem 0;font-size:clamp(1.8rem,2.8vw,3rem)}#game:has(.dare) ol{grid-template-columns:1fr 1fr}.dare canvas{position:static;width:clamp(6rem,10vw,10rem);height:auto;aspect-ratio:1;border-radius:50%;border:.4rem solid var(--c)}
 /* 등불 세기와 주문 외우기: PC 가 보여 주는 밤하늘 */#game:has(.sky) ol{grid-template-columns:1fr 1fr}
 .sky{position:relative;height:36vh;margin-top:.6rem;border-radius:6px;background:linear-gradient(#0d1430,#2a3a6e);overflow:hidden}#game .sky .num{position:absolute;inset:0;display:grid;place-content:center;color:var(--lamp)}.skew svg{display:block;height:34vh;animation:skew .28s ease-out}@keyframes skew{from{transform:translateY(3vh) scale(.7);opacity:0}}
 .sky .lamp{position:absolute;bottom:-9rem;width:clamp(3rem,4.6vw,5rem);animation:rise 3.4s linear both}@keyframes rise{to{transform:translateY(calc(-36vh - 16rem))}}.chest svg{height:26vh;margin-top:.6rem}
-#dice{position:fixed;left:50%;bottom:2.2rem;transform:translateX(-50%);display:flex;gap:1.1rem;pointer-events:none;transition:opacity .3s}#dice svg{width:clamp(5rem,7.4vw,8rem);filter:drop-shadow(0 6px 10px #000a)}#dice.off{opacity:0}
+/* 항공뷰에서 지금 차례인 말이 있는 곳. 건물에 가리지 않게 화면 위에 그린다 */
+#pin{position:fixed;left:0;top:0;z-index:1;pointer-events:none}#pin[hidden]{display:none}#pin div{display:flex;align-items:center;gap:.5rem;padding:.3rem .9rem .3rem .3rem;border-radius:8px;background:var(--c);color:var(--on);font-size:clamp(1.3rem,1.8vw,1.9rem);white-space:nowrap;outline:.2rem solid var(--paper);animation:pin .5s ease-in-out infinite alternate}#pin div::after{content:"";position:absolute;z-index:-1;left:calc(50% - var(--x)*50%);top:calc(50% - var(--y)*50%);width:1.5rem;height:1.5rem;transform:translate(-50%,-50%) rotate(45deg);background:var(--paper)}#pin canvas{position:static;width:2.8rem;height:2.8rem;border-radius:50%}@keyframes pin{from{transform:translateY(-.25rem)}to{transform:translateY(.25rem)}}
+/* 항공뷰의 칸 이름은 판 바깥 둘레에 똑바로 세운다. 건물, 말, 안내 글이 덮지 않는 자리다 */
+#names b{position:fixed;left:0;top:0;width:max-content;max-width:5.6em;font-weight:400;font-size:calc(min(100vh,62.5vw)*.027);line-height:1.1;text-align:center;word-break:keep-all;color:var(--paper);background:#0b1026e0;border-radius:4px;padding:.12em .3em;box-shadow:inset 0 -.16em var(--c)}#names[hidden]{display:none}
+#names .row{max-width:3em;padding:.12em .1em;font-size:calc(min(100vh,62.5vw)*.024)}#names .far{font-size:calc(min(100vh,62.5vw)*.0185)}#names .end{max-width:none}#names b:nth-child(33):not(.row){font-size:calc(min(100vh,62.5vw)*.021)}/* 혼자 두 줄인 코코넛 아이스크림 */
+body.air #say{left:calc(50% + var(--shift,0px));top:27vh;max-width:min(54vh,34vw);font-size:clamp(1.3rem,3.6vh,2.6rem)}
+#dice{position:fixed;left:calc(50% + var(--shift,0px));bottom:2.2rem;transform:translateX(-50%);display:flex;gap:1.1rem;pointer-events:none;transition:opacity .3s,transform .6s}body.air #dice{transform:translate(-50%,-45vh) scale(.8)}#dice svg{width:clamp(5rem,7.4vw,8rem);filter:drop-shadow(0 6px 10px #000a)}#dice.off{opacity:0}
 .roll svg:first-child{animation:roll .3s linear infinite}.roll svg:last-child{animation:roll .24s linear infinite reverse}@keyframes roll{to{transform:rotate(360deg)}}
 #bar{position:fixed;right:1.5rem;bottom:1.5rem;display:flex;gap:.5rem}body:not(.play) #bar{display:none}
 #again{border:0;border-radius:8px;padding:1.5rem;background:var(--paper);color:#2a1500;margin:auto;font-size:1.2rem;max-width:24rem}#again::backdrop{background:#000a}#again #qr2 svg{display:block;width:100%}
@@ -68,6 +74,9 @@ body.play #say{left:50%;transform:translateX(-50%);top:1.2rem;width:max-content;
 #msg.off{opacity:0;pointer-events:none}
 /* 낮은 노트북 화면: 안내를 QR 옆으로 옮겨 네 사람이 다 보이게 */
 @media(max-height:760px){#panel{gap:.3rem;--q:calc(41vh - 100px)}#panel #hint{margin:calc(-1*var(--q) - .3rem) 0 0 calc(var(--q) + .9rem);height:var(--q);font-size:1.1rem}#seats{gap:.15rem}}
+/* 작은 화면의 항공뷰: 위와 아래 줄 이름을 덮지 않게 단추 줄을 줄인다 */
+@media(max-width:1400px),(max-height:700px){body.air #audio label{display:none}body.air #audio{padding:.3rem;top:.6rem}body.air #bar{bottom:.6rem}}
+@media(max-width:1300px){body.air #seats li{width:13rem}body.air #seats li b small{display:none}}
 @media(max-width:600px){#stage{display:none}nav{gap:.5rem}nav button{min-width:3.6rem;padding:0 .4rem;font-size:1rem}#try{top:auto;bottom:5.5rem;right:50%;transform:translateX(50%);white-space:nowrap}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
@@ -89,14 +98,16 @@ body.play #say{left:50%;transform:translateX(-50%);top:1.2rem;width:max-content;
 <button id="start" disabled>기다리는 중</button>
 </section>
 <div id="audio"><label>음악 <input type="range" id="music" min="0" max="100" aria-label="배경음악 크기"></label><button id="sound"></button></div>
+<div id="names" hidden></div>
+<div id="pin" hidden></div>
 <div id="dice" class="off"></div>
 <section id="game" hidden></section>
 <div id="bar"><button id="for">대신 던지기</button><button id="show">QR 보기</button><button id="end">게임 끝내기</button></div>
 <dialog id="again"><div id="qr2"></div><p>쓰던 휴대폰으로 다시 찍으면 하던 자리로 돌아옵니다.</p></dialog>
 <div id="msg" role="status">야시장 여는 중</div>
-<script src="shared.js?v=3e3de2"></script>
-<script src="rules.js?v=3e3de2"></script>
-<script src="sound.js?v=3e3de2"></script>
+<script src="shared.js?v=4b36a3"></script>
+<script src="rules.js?v=4b36a3"></script>
+<script src="sound.js?v=4b36a3"></script>
 <script>
 // 인터넷이나 WebGL 이 없으면 module 이 조용히 멈추므로 여기서 알린다
 const fail=()=>{const m=document.getElementById('msg');m.textContent='화면을 열지 못했습니다. Ctrl+F5 로 새로 고쳐 보고, 그래도 안 되면 인터넷 연결과 브라우저의 3D(WebGL) 지원을 확인하세요.';return m;};
@@ -568,9 +579,14 @@ function follow(tk){press(-1);camP=tk.p;fly(dt=>{
   const still=!run;camUp+=((still?[0,0,0,.55,1.25][tileAt(tk.p).lv||0]:0)-camUp)*(1-Math.exp(-dt*3));
   const a=outward(camP),T=spot(camP),d=(8.2+camUp*3)*Math.max(1,1.2/cam.aspect),x=T.x+Math.sin(a)*d,z=T.z+Math.cos(a)*d;T.y=1.15+camUp;
   return{a:Math.atan2(x,z),r:Math.hypot(x,z),h:(8.2+camUp*2.4)*.62*Math.max(1,1.2/cam.aspect),T};},1300,true);}
+// 항공뷰: 말이 있는 나라를 아래쪽에 두고, 둘레에 칸 이름이 들어갈 만큼 떨어져서 판 전체를 내려다본다
+function air(tk){press(0);mood=VIEWS[0];const k=tileAt(tk.p).k,a=-k*PI/2;fly(()=>({a,r:23.8*zoom(),h:36*zoom(),T:new THREE.Vector3(Math.sin(a)*2.6,.6,Math.cos(a)*2.6)}),1100,true);pose.air=true;pose.k=k;}
+const names=TILES.map(t=>{const b=document.createElement('b');b.textContent=t.name.replace(/(미니|마라|할로|타코|야키|샤오롱|오코노|아이스)(?=[가-힣])/g,'$1\u200b')/* 좁은 칸에서 줄을 바꿀 자리 */;b.style.setProperty('--c',t.color||'#fff3d6');document.getElementById('names').append(b);return b;});
+// 항공뷰에서 칸이 놓인 줄. 0 아래, 1 왼쪽, 2 위, 3 오른쪽. 모퉁이는 위나 아래로 친다
+const DIR=[[0,1],[-1,0],[0,-1],[1,0]],rowOf=t=>{const d=(t.k-(pose?.k||0)+4)%4;return t.i?d:d&2;},px=v=>{v.project(cam);return[(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight];};let pinD=[0,-1];
 const HOP=calm?1:340;
-// 말 i 를 n 칸 옮기고 도착하면 landed 를 부른다
-function walk(i,n,landed,delay=1700,hop=HOP){const tk=tokens[i];run={tk,from:tk.p,n,hop,t0:performance.now()+(calm?0:delay),landed};follow(tk);}
+// 항공뷰로 올라간 뒤 말 i 를 n 칸 옮기고, 도착하면 내려와서 landed 를 부른다
+function walk(i,n,landed,delay=1700,hop=HOP){const tk=tokens[i];run={tk,from:tk.p,n,hop,t0:performance.now()+(calm?0:delay),landed};air(tk);}
 function takeTurn(){if(run)return;const i=turn=(turn+1)%4,a=1+Math.random()*6|0,b=1+Math.random()*6|0;btn.disabled=true;say(`${nameOf(i)}: ${a+b}칸`);
   walk(i,a+b,()=>{const t=tileAt(tokens[i].p);say(`${nameOf(i)} 도착: ${t.name}`);if(t.kind==='P'&&(!t.lv||t.owner===i&&t.lv<4))setShop(t,t.lv+1,i);setTimeout(()=>{btn.disabled=false;if(move)move.hold=false;},1300);});}
 const btn=document.querySelector('#try button');btn.onclick=takeTurn;
@@ -578,9 +594,12 @@ document.querySelector('#try input').onchange=async e=>{const f=e.target.files[0
   try{setFace(i,await createImageBitmap(f));say(`${tokens[i].name} 말에 사진을 넣었습니다`);if(!run)follow(tokens[i]),move.hold=false;}catch{say('이 사진은 열 수 없습니다. 다른 사진을 고르세요.');}};
 function step(t){
   const dt=Math.min(.1,(t-last)/1000);last=t;
-  const want=R?.phase==='lobby'?panel.offsetWidth*.8:0;if(Math.abs(want-shift)>.5){shift+=(want-shift)*(calm?1:1-Math.exp(-dt*4));cam.setViewOffset(innerWidth,innerHeight,-shift/2,0,innerWidth,innerHeight);}
+  // 대기실 띠나 항공뷰의 참가자 명단이 판을 가리지 않게 그만큼 오른쪽으로 민다. side: 항공뷰에서 판 옆에 남는 너비
+  const side=innerWidth/2-.6*Math.min(innerHeight,innerWidth/1.6),want=R?.phase==='lobby'?panel.offsetWidth*.8:pose?.air?2*Math.min(side,Math.max(0,panel.offsetWidth+30-side)):0;
+  if(Math.abs(want-shift)>.5){shift+=(want-shift)*(calm?1:1-Math.exp(-dt*4));cam.setViewOffset(innerWidth,innerHeight,-shift/2,0,innerWidth,innerHeight);document.body.style.setProperty('--shift',shift/2+'px');}
+  document.body.classList.toggle('air',!!pose?.air);
   if(run){const {tk,from,n,t0,hop,landed}=run,e=(t-t0)/hop;
-    if(e>=n){tk.p=from+n;run=null;Sound.play('hop',n);landed();}
+    if(e>=n){tk.p=from+n;run=null;Sound.play('hop',n);follow(tk);landed();}
     else if(e>0){const k=Math.floor(e);if(k>(run.k||0))Sound.play('hop',run.k=k);tk.p=from+k+ease(e%1);}}
   if(move){const q=Math.min(1,(t-move.t0)/move.ms),e=q<.5?4*q**3:1-(2-2*q)**3/2,to=move.to(dt),l=(a,b)=>a+(b-a)*e;
     let da=to.a-move.a;da-=PI*2*Math.round((da-move.da)/(PI*2));move.da=da;// 직전 회전 방향을 이어 가장 짧게 돈다
@@ -594,12 +613,22 @@ function step(t){
   SHOPS.forEach(s=>{if(!s.t0)return;const q=Math.min(1,(performance.now()-s.t0)/520),u=q-1;s.g.scale.setScalar(Math.max(.01,1+2.7*u**3+1.7*u*u));if(q===1){s.t0=0;renderer.shadowMap.needsUpdate=true;}});
   const high=cam.position.y-ctl.target.y>Math.hypot(cam.position.x-ctl.target.x,cam.position.z-ctl.target.z);
   SHOPS.forEach(s=>{if(!s.tag)return;const a=-s.k*PI/2;s.tag.visible=high||Math.sin(a)*cam.position.x+Math.cos(a)*cam.position.z>OUT;});
+  const me=high&&R?.phase==='play'&&R.stage!=='game'&&tokens[R.ask?.who??R.turn];pin.hidden=!me;
+  // 위치 표시는 말에서 판 안쪽으로 붙여 바깥의 칸 이름을 덮지 않는다
+  if(me){const v=me.g.position.clone(),T=tileAt(me.p),d=DIR[rowOf(T)];v.y+=.8;cam.updateMatrixWorld();const [x,y]=px(v),to=[T.i?-d[0]:[-1,1,1,-1][(T.k-(pose.k||0)+4)%4],-d[1]];
+    pinD=pinD.map((o,i)=>o+(to[i]-o)*(calm?1:1-Math.exp(-dt*12)));pin.style.setProperty('--x',pinD[0]);pin.style.setProperty('--y',pinD[1]);
+    pin.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%) translate(calc(${pinD[0]}*(50% + 2.2rem)),calc(${pinD[1]}*(50% + 2.4rem)))`;}
+  $('names').hidden=!pose?.air||move&&t<move.t0+move.ms;
+  if(!$('names').hidden){cam.updateMatrixWorld();TILES.forEach((T,j)=>{const e=rowOf(T),d=DIR[e],b=names[j],[x,y]=px(new THREE.Vector3(tileX(T.i),0,IN+C/2).applyAxisAngle(Y,-T.k*PI/2).add(new THREE.Vector3(0,0,C/2+.2).applyAxisAngle(Y,-(pose.k+e)*PI/2)));
+    b.className=e%2?'':(e?'row far':'row')+(T.i?'':' end');b.style.transform=`translate(${x}px,${y}px) translate(${d[0]*50-50}%,${d[1]*50-50}%)`;});}
   // 말: 같은 칸에 여럿이면 옆으로 벌려 선다
   tokens.forEach(tk=>{const same=tokens.filter(o=>o.g.visible&&Math.round(o.p)%40===Math.round(tk.p)%40),w=TILES[Math.round(tk.p)%40].i?.44:.66;
     tk.ox+=((same.indexOf(tk)-(same.length-1)/2)*w-tk.ox)*(1-Math.exp(-dt*9));const f=tk.p%1,hop=Math.sin(f*PI)*.5;
     tk.g.position.copy(spot(tk.p,tk.ox));tk.g.position.y+=hop;tk.shadow.position.y=.012-hop;tk.shadow.scale.setScalar(1-hop*.6);
     const dx=cam.position.x-tk.g.position.x,dz=cam.position.z-tk.g.position.z;tk.head.rotation.set(-Math.atan2(cam.position.y-1.2,Math.hypot(dx,dz))*.75,Math.atan2(dx,dz),0);});
 }
+// 그림이나 소리에서 오류가 나도 놀이는 멈추지 않게 한다. three.js 는 그리는 중에 오류가 한 번 나면 다시는 그리지 않아서, 말이 새로 고칠 때까지 서 있었다
+const safe=f=>{try{f();}catch(e){console.error(e);}};
 function animate(t){
   const s=t/1000;step(performance.now());
   if(!calm||!animate.done){
@@ -616,15 +645,15 @@ setAll();[...STAGE,'섞어 보기'].forEach((n,i)=>{const b=document.createEleme
 cam.position.set(23.5,13,18.6);addEventListener('resize',resize);
 if(demo)addEventListener('keydown',e=>{const i='12345'.indexOf(e.key);if(i>=0&&e.key)go(i);});
 
-/* ───────── 방: 진짜 상태 R 는 이 화면에만 있다. 휴대폰은 hi(4초마다)·face·act(고른 번호)·game(기록)·live(중간 기록)만 보낸다 ───────── */
-const $=id=>document.getElementById(id),panel=$('panel'),dice=$('dice'),ID=/^[A-Z2-9]{16}$/;
+/* ───────── 방: 진짜 상태 R 는 이 화면에만 있다. 휴대폰은 hi(4초마다)·face·act(고른 번호)·game(기록, 투표)·live(중간 기록)·look(판 전체 보기)만 보낸다 ───────── */
+const $=id=>document.getElementById(id),panel=$('panel'),dice=$('dice'),pin=$('pin'),ID=/^[A-Z2-9]{16}$/;
 const seen=[0,0,0,0],faces=[0,0,0,0];// 마지막 소식 시각, 받은 사진 번호 (0 = 기본 얼굴). 사진은 메모리에만 있다
 let room,wasHere='',timer=0,timed=-1,opened=0,live=[0,0,0,0],purse=null,rolled=0,goAt=0;
 const here=i=>Date.now()-seen[i]<12000;
 const send=i=>post(R.seats[i].id,{...Rule.view(R,i),face:faces[i]});
 function commit(){
   R.v=Math.max(R.v+1,Date.now());// 새로 고침 뒤에도 번호가 줄지 않게 시각을 쓴다
-  sessionStorage.setItem('nm',JSON.stringify({room,R}));R.seats.forEach((q,i)=>q&&send(i));draw();
+  sessionStorage.setItem('nm',JSON.stringify({room,R}));R.seats.forEach((q,i)=>q&&safe(()=>send(i)));safe(draw);
 }
 // 규칙이 바뀐 만큼 보드를 맞춘다. 가는 중인 말은 출발한 칸에 둔다
 function sync(pop=true){
@@ -639,25 +668,31 @@ function chime(){const {stage:s,ask:a,turn:i}=R,p=(...x)=>Sound.play(...x);
   else if(R.got&&(s==='show'||a?.kind==='drop'))p('capsule');
   else if(s==='show'&&R.jail[i])p('jail',0,R.dice&&(R.jail[i]>1||R.combo>2)?1.2:0);
   else if(a?.kind==='dare')p('dare');
-  else if(s==='show'&&/벌칙 성공/.test(R.say))p('clap');
+  else if(s==='vote')p('open');
+  else if(s==='show'&&R.vote)p(R.vote.ok?'clap':'caught');
   else if(s==='move'&&!R.dice)p(R.fast?'honk':'card');
   else if(a?.kind==='turn')R.used?p('card'):p('turn',i);}
 // 규칙을 한 걸음 진행한 뒤에 부른다: 보여 주고, 다음 걸음까지 기다린다
 function pump(){
-  sync();commit();if(timed===R.no)return;timed=R.no;clearTimeout(timer);chime();const i=R.turn,after=(ms,f)=>timer=setTimeout(()=>{f(R);pump();},ms);
+  safe(sync);commit();if(timed===R.no)return;timed=R.no;clearTimeout(timer);safe(chime);const i=R.turn,after=(ms,f)=>timer=setTimeout(()=>{f(R);pump();},ms);
   if(R.phase==='over')return follow(tokens[R.rank[0].i]);
-  if(R.stage==='move'){const n=R.pos[i]-R.from;return walk(i,n,()=>{Rule.step(R);pump();},R.dice?1700:700,R.fast?Math.min(HOP,4200/n):HOP);}
+  if(R.stage==='move'){
+    const n=R.pos[i]-R.from,wait=R.dice?1700:1300,hop=R.fast?Math.min(HOP,4200/n):HOP,land=()=>{run=null;Rule.step(R);pump();};
+    timer=setTimeout(land,wait+n*hop+2500);// 창이 가려져 그림이 멈춰 있어도 놀이는 간다
+    return walk(i,n,land,wait,hop);
+  }
+  if(R.stage==='vote')return after(Rule.VOTE,Rule.gameNext);
   if(R.stage==='show')return after(R.ms,Rule.step);
   if(R.stage==='game'){if(R.game.step==='ready'||!pose.square)orbit();goAt=Date.now()+Rule.COUNTDOWN;live=[0,0,0,0];return after(Rule.gameMs(R.game),Rule.gameNext);}
-  if(R.ask.kind==='turn')follow(tokens[i]);
+  if(R.ask.kind==='turn')follow(tokens[i]);if(R.ask.kind==='ride')air(tokens[i]);
 }
-// 미니게임에서 접속해 있는 사람이 다 끝냈으면 기다리지 않는다
-function hurry(){if(R.stage!=='game'||!['ready','go'].includes(R.game.step))return;const w=Rule.waiting(R);if(!w.length||Date.now()-opened>15000&&w.every(i=>!here(i))&&Rule.who(R).some(here)){clearTimeout(timer);Rule.gameNext(R);pump();}}
+// 미니게임이나 투표에서 접속해 있는 사람이 다 끝냈으면 기다리지 않는다
+function hurry(){if(R.stage!=='vote'&&!['ready','go'].includes(R.game?.step))return;const w=Rule.waiting(R);if(!w.length||Date.now()-opened>15000&&w.every(i=>!here(i))&&Rule.who(R).some(here)){clearTimeout(timer);Rule.gameNext(R);pump();}}
 const face=i=>{const c=document.createElement('canvas');c.width=c.height=128;c.getContext('2d').drawImage(tokens[i].cv,0,0,128,128);return c;};
 const dye=(e,i)=>{e.style.cssText=`--c:${css(i)};--on:${i===2?'#2a1500':'#fff'}`;return e;};
 function draw(){
   const n=R.seats.filter(Boolean).length,play=R.phase!=='lobby';wasHere=seen.map((_,i)=>here(i)).join();
-  document.body.classList.toggle('play',play);document.body.classList.toggle('game',R.stage==='game'||R.phase==='over'||R.ask?.kind==='dare');tokens.forEach((t,i)=>t.g.visible=!!R.seats[i]);
+  document.body.classList.toggle('play',play);document.body.classList.toggle('game',R.stage==='game'||R.phase==='over'||R.ask?.kind==='dare'||!!R.vote);tokens.forEach((t,i)=>t.g.visible=!!R.seats[i]);
   // 지금 차례인 말이 있는 나라의 음악. 미니게임 때는 멈춘다 (호떡 뒤집기에서 박자로 시간을 셀 수 있어서)
   Sound.music(R.phase==='lobby'?4:R.phase==='play'&&R.stage!=='game'?Math.floor(R.pos[R.ask?.who??R.turn]%40/10):-1);
   $('seats').replaceChildren(...R.seats.map((q,i)=>{
@@ -671,16 +706,19 @@ function draw(){
   $('start').disabled=!n;$('start').textContent=n>1?n+'명으로 시작':n?'혼자 시험해 보기':'기다리는 중';$('end').textContent=R.phase==='over'?'대기실로':'게임 끝내기';
   $('for').hidden=R.stage!=='ask';$('for').textContent=R.ask?.kind==='turn'?'대신 던지기':'대신 고르기';
   if(!play)return say(''),$('game').hidden=true;
+  {const i=R.ask?.who??R.turn;dye(pin,i).replaceChildren(h('div','',face(i),nameOf(i)));}
   $('say').replaceChildren(R.say,...(R.ask?[h('small','',`${nameOf(R.ask.who)}: ${DOING[R.ask.kind]}`)]:[]));
   $('round').replaceChildren(Rule.lapText(R),h('br'),(Rule.last(R)?'모두 한 번씩만 더. ':'')+(Rule.hot(R)>1?'통행료와 상금 2배':`복고양이 ${nyang(R.pot)}`));
-  if(R.dice&&R.rolls!==rolled){dice.classList.remove('off');showDice(dice,...R.dice);if(R.combo){dice.append(h('b','','더블!'));Sound.play('double',0,1.15);}Sound.play('dice');}else if(!R.dice)dice.classList.add('off');rolled=R.rolls;
+  if(R.dice&&R.rolls!==rolled){dice.classList.remove('off');showDice(dice,...R.dice);dice.classList.toggle('double',!!R.combo);if(R.combo)Sound.play('double',0,1.15);Sound.play('dice');}else if(!R.dice)dice.className='off';rolled=R.rolls;
   board();
 }
 // 미니게임 판과 최종 순위
 function board(){
-  const el=$('game'),g=R.game,p=Rule.who(R),dare=R.ask?.kind==='dare'&&Rule.DARES[R.ask.dare];el.hidden=!g&&!dare&&R.phase!=='over';if(el.hidden)return;
-  if(dare)return el.replaceChildren(h('h2','','벌칙! '+dare[0]),dye(h('div','dare',face(R.ask.who),nameOf(R.ask.who)),R.ask.who),h('p','',dare[1]),h('p','',`해내면 박수값 ${Rule.CLAP}냥${R.ask.opts[1]?`, 안 하면 벌금 ${nyang(R.ask.opts[1].cost)}`:''}`));
+  const el=$('game'),g=R.game,p=Rule.who(R),v=R.vote,dare=R.ask?.kind==='dare'?R.ask.dare:v?.dare;el.hidden=!g&&dare==null&&R.phase!=='over';if(el.hidden)return;
   const row=(i,mid,end,bar)=>dye(h('li','',bar&&h('div','fill'),face(i),h('span','',nameOf(i),mid&&h('small','',mid)),h('b','',end)),i),list=f=>h('ol','',p.map(f));
+  if(dare!=null){const [name,how]=Rule.DARES[dare],i=v?v.who:R.ask.who,end=v&&R.stage!=='vote';
+    return el.replaceChildren(h('h2','',end?v.ok?'벌칙 성공!':'벌칙 실패':(v?'잘했나요? ':'벌칙! ')+name),dye(h('div','dare',face(i),nameOf(i)),i),h('p','',!v?how:end?`잘했다 ${v.by.filter(x=>x===1).length}표, 못했다 ${v.by.filter(x=>x===0).length}표`:'모두 휴대폰으로 투표하세요. 잘했다가 더 많아야 통과합니다'),
+      v?list(j=>row(j,'',end?['못했다','잘했다'][v.by[j]]??'투표 안 함':v.by[j]===null?'고르는 중':'투표했음')):h('p','',`하고 나면 모두가 투표합니다. 통과하면 박수값 ${Rule.CLAP}냥, 못 하면 벌금 ${Rule.FINE}냥`));}
   if(R.phase==='over')return el.replaceChildren(h('h2','',R.say),h('ol','',R.rank.map((r,k)=>row(r.i,`현금 ${nyang(r.cash)}, 가게 ${r.shops}곳, 미니게임 1등 ${r.wins}번`,`${k+1}등  ${nyang(r.total)}`))));
   const G=Rule.GAMES[g.id],title=h('h2','',G.name+(g.mult>1&&g.step==='ready'?' (큰 무대, 상금 1.5배)':''));
   if(g.step==='ready'&&!calm&&el.dataset.no!==String(R.no)){// 무작위로 고르는 모습: 이름이 돌다가 멈춘다
@@ -722,8 +760,9 @@ function hear(m){
   const q=R.seats[i],back=!here(i);seen[i]=Date.now();
   if(hi){const name=cleanName(m.name);if(q.name!==name||q.j!==m.j){Object.assign(q,{name,j:m.j});return commit();}m.v<R.v?send(i):post(m.id,{same:1});if(back)draw();}
   else if(m.k==='face')putFace(i,m);
+  else if(m.k==='look'){if(m.no===R.no&&R.ask?.kind==='turn'&&R.ask.who===i)(m.up?air:follow)(tokens[i]);}// 맞춤 주사위를 고르는 동안 판 전체를 보여 준다
   else if(m.k==='act'){if(Rule.act(R,i,m.no,m.o))pump();}
-  else if(m.k==='game'){if(Rule.gameIn(R,i,m.no,m.x)){if(LIVE[R.game.id]&&R.game.step==='go'&&m.x<Rule.NO)live[i]=R.game.id==='run'?100:m.x;if(R.game.step==='ready'||R.game.id==='cart'||R.game.id==='auction')Sound.play('ok');commit();hurry();}}
+  else if(m.k==='game'){if(Rule.gameIn(R,i,m.no,m.x)){if(LIVE[R.game?.id]&&R.game.step==='go'&&m.x<Rule.NO)live[i]=R.game.id==='run'?100:m.x;if(!R.game||R.game.step==='ready'||R.game.id==='cart'||R.game.id==='auction')Sound.play('ok');commit();hurry();}}
   else if(m.k==='live'&&m.no===R.no&&Number.isInteger(m.n)&&m.n>=0&&m.n<=400)live[i]=m.n;
 }
 function putFace(i,{n,img}){
@@ -753,7 +792,7 @@ async function open(){
 }
 resize();document.body.classList.toggle('demo',demo);
 if(demo)go(0,3200);else open().catch(e=>{fail().style.opacity=1;throw e;});// QR 만 뜨고 접속이 안 되는 채로 두지 않는다
-renderer.setAnimationLoop(animate);
+renderer.setAnimationLoop(t=>safe(()=>animate(t)));
 // 움직이지 않는 그림자는 한 번만 계산
 renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
 document.getElementById('msg').classList.add('off');

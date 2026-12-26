@@ -47,7 +47,7 @@ button:disabled{opacity:.5}
 .opts{display:grid;gap:.6rem;width:100%}.opts.two{grid-template-columns:1fr 1fr}.opts.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .opt{width:100%;min-height:3.75rem;padding:.55rem .9rem;background:var(--paper);color:#2a1500;display:flex;align-items:center;gap:.7rem;text-align:left;line-height:1.2;box-shadow:0 .25rem 0 #0004}
 .opt:active{transform:translateY(.2rem);box-shadow:none}.opt>span{flex:1;min-width:0}.opt small{display:block;font-size:1rem;color:#6b4a2c;margin-top:.1rem}.opt>b{font-weight:400;font-size:1.4rem;flex:none}.opt i{width:2.9rem;flex:none}.opt i svg{display:block;width:100%}
-.opt.go{background:var(--lamp);justify-content:center;text-align:center;font-size:1.6rem;min-height:4.25rem}.opt.no{background:#0003;color:inherit;box-shadow:none;justify-content:center;text-align:center}
+.opt.go{background:var(--go,var(--lamp));justify-content:center;text-align:center;font-size:1.6rem;min-height:4.25rem}.opt.no{background:#0003;color:inherit;box-shadow:none;justify-content:center;text-align:center}
 .two .opt,.three .opt{font-size:1.15rem;padding:.5rem .6rem;border-left:.35rem solid var(--t,transparent)}.three .opt{display:block;text-align:center;border:0;font-size:1.4rem}.three .opt small{font-size:.95rem}
 #roll{background:none;color:inherit;padding:.5rem 0 0;width:100%;gap:1rem;font-size:1.7rem;border-radius:8px}#roll:disabled{opacity:1}
 .dice{display:flex;justify-content:center;gap:1.1rem}.dice svg{width:min(27vw,15dvh,8rem);filter:drop-shadow(0 8px 8px #0005)}
@@ -105,9 +105,9 @@ button:disabled{opacity:.5}
 <dialog id="sheet"></dialog>
 <main id="stop" hidden><h1>야시장 한 바퀴</h1><p role="alert"></p><button id="retry" class="main" style="margin-top:0">다시 들어가기</button></main>
 <p id="lost" role="alert" hidden>PC 화면과 연결이 끊겼습니다. 다시 잇는 중</p>
-<script src="shared.js?v=3e3de2"></script>
-<script src="rules.js?v=3e3de2"></script>
-<script src="sound.js?v=3e3de2"></script>
+<script src="shared.js?v=4b36a3"></script>
+<script src="rules.js?v=4b36a3"></script>
+<script src="sound.js?v=4b36a3"></script>
 <script>
 const $ = id => document.getElementById(id), P = new URLSearchParams(location.search).get('p') || '';   // ?p=2: 한 브라우저에서 여러 명을 시험할 때 저장값 구분
 const box = (s, k) => ({ get() { try { return JSON.parse(s.getItem('nm-' + k + P)) } catch { return null } }, set(v) { try { s.setItem('nm-' + k + P, JSON.stringify(v)) } catch { } } });
@@ -175,7 +175,7 @@ function hear(m) {
   if (m.err) { if (m.j !== me.j) return; return stop({ full: '네 자리가 다 찼습니다.', started: '이미 게임이 시작됐습니다. 끝나면 다시 들어오세요.', out: 'PC 화면에서 내보냈습니다.' }[m.err] || '들어가지 못했습니다.') }
   heard = Date.now();
   if (!m.same && m.v >= (V?.v || 0)) {
-    const old = V; V = m; if (asked() && old?.no !== V.no) navigator.vibrate?.(V.ask.kind === 'turn' ? [120, 60, 120] : 60);
+    const old = V; V = m; if ((asked() || V.stage === 'vote') && old?.no !== V.no) navigator.vibrate?.(V.ask?.kind === 'turn' ? [120, 60, 120] : 60);
     if (old?.cash && V.cash && old.cash[V.me] !== V.cash[V.me]) diff(V.cash[V.me] - old.cash[V.me]);
     lend();
   }
@@ -185,7 +185,7 @@ const asked = () => V?.stage === 'ask' && V.ask.who === V.me ? V.no : 0;        
 // 고른 것과 미니게임 기록은 PC 가 받았다고 할 때까지 다시 보낸다. 같은 질문 번호는 PC 가 한 번만 받으므로 겹쳐도 된다
 let out = null, again;
 const busy = () => !!out && out.no === V?.no;
-function ship(k, more) { if (busy()) return; out = { no: V.no }; const o = out, push = () => { if (out !== o || V.no !== o.no || V.game?.done[V.me]) return; tell(k, { no: o.no, ...more }); again = setTimeout(push, 1500) }; clearTimeout(again); push(); draw() }
+function ship(k, more) { if (busy()) return; out = { no: V.no }; const o = out, push = () => { if (out !== o || V.no !== o.no || (V.game?.done[V.me] ?? V.vote?.by[V.me] != null)) return; tell(k, { no: o.no, ...more }); again = setTimeout(push, 1500) }; clearTimeout(again); push(); draw() }
 let at = 0; const quick = () => performance.now() - at < 350;                           // 새 화면이 뜬 직후에 눌린 것은 앞 화면을 두 번 누른 것으로 보고 버린다
 const choose = k => { if (quick()) return; Sound.play('tap'); ship('act', { o: k }) };                                             // k: 목록에서 몇 번째
 function diff(d) { const e = $('diff'); e.className = d < 0 ? 'minus' : ''; const why = []; let s = 0; for (const [x, w] of V.book) { s += x; why.unshift(w); if (s === d) break } e.textContent = (d > 0 ? '+' : '−') + nyang(Math.abs(d)) + ' ' + (s === d ? why.join(', ') : V.book[0]?.[1] ?? ''); e.style.animation = 'none'; e.offsetWidth; e.style.animation = '' }
@@ -197,15 +197,15 @@ const opt = (o, cls, ...kids) => { const b = h('button', 'opt ' + cls, ...kids),
 const line = (big, small) => h('span', '', big, small && h('small', '', small));
 function draw() {
   $('lost').hidden = !joined || !V || Date.now() - heard < 12000; if (!joined || !$('form').hidden) return;
-  const n = V?.me ?? 0, row = $('me'), cv = row.querySelector('canvas'), lobby = !V || V.phase === 'lobby', my = !!asked(), inGame = V?.stage === 'game';
+  const n = V?.me ?? 0, row = $('me'), cv = row.querySelector('canvas'), lobby = !V || V.phase === 'lobby', my = !!asked() || V?.stage === 'vote', inGame = V?.stage === 'game';
   if ($('game').hidden === inGame) page(inGame ? 'game' : 'play');
-  const st = $('play').style; st.setProperty('--c', V ? css(n) : 'var(--lamp)'); st.setProperty('--on', n === 2 || !V ? '#2a1500' : '#fff'); $('play').classList.toggle('mine', my);
+  const st = $('play').style; st.setProperty('--c', V ? css(n) : 'var(--lamp)'); st.setProperty('--on', n === 2 || !V ? '#2a1500' : '#fff'); st.setProperty('--go', n === 2 ? 'var(--paper)' : 'var(--lamp)'); $('play').classList.toggle('mine', my);
   row.querySelector('span').textContent = me.name || ''; row.querySelector('small').textContent = !V ? '' : lobby ? PLAYERS[n][0] + ' 말' : V.jail[n] ? '미아보호소에 갇힘' : TILES[V.pos[n] % 40].name;
   const purse = $('purse'); purse.hidden = lobby; if (!lobby) { purse.querySelector('b').textContent = nyang(V.cash[n]); purse.querySelector('small').textContent = `재산 ${nyang(V.total[n])}, ${1 + seats().filter(j => V.total[j] > V.total[n]).length}등` }
   if (V && shown !== n + ':' + (face?.n || 0)) { shown = n + ':' + (face?.n || 0); if (face?.img) { const im = new Image(); im.onload = () => cv.getContext('2d').drawImage(im, 0, 0, 256, 256); im.src = face.img } else baseFace(cv, n) }
   $('edit').hidden = !V; $('book').hidden = lobby;
   if (inGame) return play();
-  play.k = ''; const k = [!V && late(), V?.phase, V?.no, V?.stage, busy(), lobby && V?.names.filter(Boolean).length, V?.goal, V?.say].join(); if (scene.k !== k) { if ($('sheet').open) $('sheet').close(); if (scene.no !== V?.no) { at = performance.now(); if (my || scene.my) scrollTo(0, 0) } scene.k = k; scene.no = V?.no; scene.my = my; $('act').replaceChildren(...scene(lobby, my).flat().filter(Boolean)) }
+  play.k = ''; const k = [!V && late(), V?.phase, V?.no, V?.stage, V?.vote?.by[n], busy(), lobby && V?.names.filter(Boolean).length, V?.goal, V?.say].join(); if (scene.k !== k) { if ($('sheet').open) $('sheet').close(); if (scene.no !== V?.no) { at = performance.now(); if (my || scene.my) scrollTo(0, 0) } scene.k = k; scene.no = V?.no; scene.my = my; $('act').replaceChildren(...scene(lobby, my).flat().filter(Boolean)) }
   if (!lobby) book();
 }
 const late = () => Date.now() - heard < 8000 ? 0 : nets.some(q => q.ready) ? 2 : 1;     // 못 들어간 까닭. 1: 휴대폰 인터넷, 2: PC 화면
@@ -215,6 +215,10 @@ function scene(lobby, my) {
   if (!V) return !late() ? [big('PC 화면에 들어가는 중')] : late() === 1 ? [big('인터넷 연결이 늦어지고 있습니다'), sub('계속 시도하는 중')] : [big('PC 화면이 대답하지 않습니다'), sub('PC 화면을 새로 고치거나, 지금 PC 에 떠 있는 QR 을 다시 찍어 주세요.')];
   if (lobby) return [big(`${V.names.filter(Boolean).length}명 모였습니다`), sub('PC에서 시작을 누르세요'), sub(`${V.goal}바퀴를 먼저 도는 사람이 나오면 끝납니다`)];
   if (V.phase === 'over') return [big(V.rank[0].i === V.me ? '우승!' : V.rank.findIndex(r => r.i === V.me) + 1 + '등'), sub(V.say)];
+  if (V.stage === 'vote') {
+    const v = V.vote, b = (x, cls, text) => { const e = h('button', 'opt ' + cls, text); e.onclick = () => { if (quick()) return; Sound.play('tap'); ship('game', { x }) }; return e }, end = busy() || v.by[V.me] !== null;
+    return [big(v.who === V.me ? '나는 잘했나요?' : `${V.names[v.who]}, 잘했나요?`), h('div', 'card new', ...Rule.DARES[v.dare].map((t, k) => k ? h('small', '', t) : t)), end ? sub('투표했습니다. 다른 사람을 기다리는 중') : sub('잘했다가 더 많아야 통과합니다'), !end && opts('', b(1, 'go', '잘했다'), b(0, 'go', '못했다'))];
+  }
   const a = V.ask, fresh = V.dice && V.rolls !== scene.rolled;
   if (V.got && V.stage === 'show') return [h('div', 'card new', CARDS[V.got][0], h('small', '', CARDS[V.got][1])), sub('나만 볼 수 있습니다')];
   if (!my) {
@@ -233,7 +237,7 @@ function scene(lobby, my) {
     a.short > 0 && sub(f('sell') ? '팔 가게를 고르세요. 지은 값의 절반을 받습니다.' : '팔 가게가 없습니다. 있는 만큼만 내고 200냥을 받습니다.'),
     opts('', f('pay') && opt(f('pay'), 'go', nyang(a.amt) + ' 내기'), f('broke') && opt(f('broke'), 'go', nyang(f('broke').amt) + ' 내기'), o.filter(q => q.t === 'sell').map(q => opt(q, '', pic('', shopSvg(V.shops[q.s][0], SHOPS[q.s].color)), line(SHOPS[q.s].name + ' 팔기', STAGE[V.shops[q.s][0]]), h('b', '', '+' + nyang(q.gain)))), f('free') && opt(f('free'), '', line('통행료 면제 카드 쓰기', '돈을 안 냅니다')))];
   if (a.kind === 'draw') { const b = h('button', '', pic('', CAPSULE), h('span', '', busy() ? '나오는 중' : '눌러서 뽑기')); b.id = 'pull'; b.disabled = busy(); b.onclick = () => choose(0); return [big('뽑기 캡슐'), b] }
-  if (a.kind === 'dare') return [big('벌칙!'), h('div', 'card new', Rule.DARES[a.dare][0], h('small', '', Rule.DARES[a.dare][1])), sub('모두 앞에서 하고 나서 누르세요'), opts('', opt(f('done'), 'go', `해냈다! 박수값 ${Rule.CLAP}냥`), f('fine') && opt(f('fine'), 'no', `안 하고 벌금 ${nyang(f('fine').cost)} 내기`))];
+  if (a.kind === 'dare') return [big('벌칙!'), h('div', 'card new', Rule.DARES[a.dare][0], h('small', '', Rule.DARES[a.dare][1])), sub(`하고 나면 모두가 투표합니다. 통과하면 박수값 ${Rule.CLAP}냥, 못 하면 벌금 ${Rule.FINE}냥`), opts('', opt(f('done'), 'go', '다 했다! 투표 받기'), f('fine') && opt(f('fine'), 'no', `안 하고 벌금 ${nyang(f('fine').cost)} 내기`))];
   if (a.kind === 'drop') return [big('카드가 석 장입니다'), sub('두 장까지 가질 수 있습니다. 버릴 카드를 고르세요.'), opts('', o.map((q, k) => opt(q, '', line(CARDS[q.c][0] + (k === 2 ? ' (방금 뽑음)' : ''), CARDS[q.c][1]))))];
   if (a.kind === 'ride') return [big('툭툭'), sub('가고 싶은 가게를 고르세요'), Rule.SIDES.map((s, k) => [h('p', 'sub', s.name), opts('two', o.filter(q => q.t === 'ride' && SHOPS[q.s].k === k).map(q => { const t = SHOPS[q.s], [lv, w] = V.shops[q.s]; return tint(opt(q, '', line(t.name, !lv ? `빈자리 ${nyang(t.price)}` : w === V.me ? `내 ${STAGE[lv]}` : `${V.names[w]}, 통행료 ${nyang(Rule.tollOf(V, t))}`)), t.color) }))]), opts('', skip('안 타기'))].flat();
   return [];
@@ -257,6 +261,7 @@ function sheet(c) {
   const label = o => o.n ? [o.n + '칸', h('small', '', TILES[(V.pos[V.me] + o.n) % 40].name)] : o.s !== undefined ? [line(SHOPS[o.s].name, `통행료 ${nyang(Rule.tollOf(V, SHOPS[o.s]))}이 한 번 2배`)] : o.j !== undefined ? [line(V.names[o.j], TILES[V.pos[o.j] % 40].name + (c === 'debt' ? `, ${nyang(Math.min(100, V.cash[o.j]))} 받기` : ''))] : ['쓰기'];
   const why = c === 'free' ? '통행료 낼 때 쓸 수 있습니다.' : c === 'out' ? '미아보호소에 갇혔을 때 쓸 수 있습니다.' : asked() && V.ask.kind === 'turn' ? '지금은 쓸 수 없습니다. 카드는 한 차례에 한 장입니다.' : '내 차례에 던지기 전에 쓸 수 있습니다.';
   e.replaceChildren(h('h2', '', CARDS[c][0]), h('p', '', CARDS[c][1]), use.length ? h('div', 'opts ' + (c === 'pick' ? 'three' : ''), use.map(o => { const b = opt(o, use.length === 1 && o.j === undefined && o.s === undefined ? 'go' : '', ...label(o)); b.addEventListener('click', () => e.close()); return b })) : h('p', 'sub', why), shut); e.showModal();
+  const no = V.no, look = c === 'pick' && use.length; if (look) tell('look', { no, up: 1 }); e.onclose = look ? () => tell('look', { no }) : null;   // 갈 곳을 고르는 동안 PC 가 판 전체를 보여 준다
 }
 
 // ---------- 미니게임: 기록은 휴대폰이 직접 재고 결과만 보낸다. 통신이 느려도 공평하다 ----------
