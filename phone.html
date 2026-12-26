@@ -105,9 +105,9 @@ button:disabled{opacity:.5}
 <dialog id="sheet"></dialog>
 <main id="stop" hidden><h1>야시장 한 바퀴</h1><p role="alert"></p><button id="retry" class="main" style="margin-top:0">다시 들어가기</button></main>
 <p id="lost" role="alert" hidden>PC 화면과 연결이 끊겼습니다. 다시 잇는 중</p>
-<script src="shared.js"></script>
-<script src="rules.js"></script>
-<script src="sound.js"></script>
+<script src="shared.js?v=3e3de2"></script>
+<script src="rules.js?v=3e3de2"></script>
+<script src="sound.js?v=3e3de2"></script>
 <script>
 const $ = id => document.getElementById(id), P = new URLSearchParams(location.search).get('p') || '';   // ?p=2: 한 브라우저에서 여러 명을 시험할 때 저장값 구분
 const box = (s, k) => ({ get() { try { return JSON.parse(s.getItem('nm-' + k + P)) } catch { return null } }, set(v) { try { s.setItem('nm-' + k + P, JSON.stringify(v)) } catch { } } });
@@ -196,7 +196,7 @@ const tint = (e, c) => { e.style.setProperty('--t', c); return e };
 const opt = (o, cls, ...kids) => { const b = h('button', 'opt ' + cls, ...kids), k = V.ask.opts.indexOf(o); b.disabled = busy(); b.onclick = () => choose(k); return b };
 const line = (big, small) => h('span', '', big, small && h('small', '', small));
 function draw() {
-  $('lost').hidden = !joined || Date.now() - heard < 12000; if (!joined || !$('form').hidden) return;
+  $('lost').hidden = !joined || !V || Date.now() - heard < 12000; if (!joined || !$('form').hidden) return;
   const n = V?.me ?? 0, row = $('me'), cv = row.querySelector('canvas'), lobby = !V || V.phase === 'lobby', my = !!asked(), inGame = V?.stage === 'game';
   if ($('game').hidden === inGame) page(inGame ? 'game' : 'play');
   const st = $('play').style; st.setProperty('--c', V ? css(n) : 'var(--lamp)'); st.setProperty('--on', n === 2 || !V ? '#2a1500' : '#fff'); $('play').classList.toggle('mine', my);
@@ -205,13 +205,14 @@ function draw() {
   if (V && shown !== n + ':' + (face?.n || 0)) { shown = n + ':' + (face?.n || 0); if (face?.img) { const im = new Image(); im.onload = () => cv.getContext('2d').drawImage(im, 0, 0, 256, 256); im.src = face.img } else baseFace(cv, n) }
   $('edit').hidden = !V; $('book').hidden = lobby;
   if (inGame) return play();
-  play.k = ''; const k = [V?.phase, V?.no, V?.stage, busy(), lobby && V?.names.filter(Boolean).length, V?.goal, V?.say].join(); if (scene.k !== k) { if ($('sheet').open) $('sheet').close(); if (scene.no !== V?.no) { at = performance.now(); if (my || scene.my) scrollTo(0, 0) } scene.k = k; scene.no = V?.no; scene.my = my; $('act').replaceChildren(...scene(lobby, my).flat().filter(Boolean)) }
+  play.k = ''; const k = [!V && late(), V?.phase, V?.no, V?.stage, busy(), lobby && V?.names.filter(Boolean).length, V?.goal, V?.say].join(); if (scene.k !== k) { if ($('sheet').open) $('sheet').close(); if (scene.no !== V?.no) { at = performance.now(); if (my || scene.my) scrollTo(0, 0) } scene.k = k; scene.no = V?.no; scene.my = my; $('act').replaceChildren(...scene(lobby, my).flat().filter(Boolean)) }
   if (!lobby) book();
 }
+const late = () => Date.now() - heard < 8000 ? 0 : nets.some(q => q.ready) ? 2 : 1;     // 못 들어간 까닭. 1: 휴대폰 인터넷, 2: PC 화면
 // 지금 할 일
 function scene(lobby, my) {
   const big = t => h('p', 'big', t), sub = t => t && h('p', 'sub', t), opts = (cls, ...k) => h('div', 'opts ' + cls, ...k);
-  if (!V) return [big('PC 화면에 들어가는 중')];
+  if (!V) return !late() ? [big('PC 화면에 들어가는 중')] : late() === 1 ? [big('인터넷 연결이 늦어지고 있습니다'), sub('계속 시도하는 중')] : [big('PC 화면이 대답하지 않습니다'), sub('PC 화면을 새로 고치거나, 지금 PC 에 떠 있는 QR 을 다시 찍어 주세요.')];
   if (lobby) return [big(`${V.names.filter(Boolean).length}명 모였습니다`), sub('PC에서 시작을 누르세요'), sub(`${V.goal}바퀴를 먼저 도는 사람이 나오면 끝납니다`)];
   if (V.phase === 'over') return [big(V.rank[0].i === V.me ? '우승!' : V.rank.findIndex(r => r.i === V.me) + 1 + '등'), sub(V.say)];
   const a = V.ask, fresh = V.dice && V.rolls !== scene.rolled;

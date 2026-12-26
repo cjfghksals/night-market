@@ -19,7 +19,7 @@ const Sound = (() => {
     join: ['들어옴', (s, t) => run(s.pluck, t, [0, 3], .09, .24)],
     turn: ['차례 시작', (s, t, i = 0) => run(s.pluck, t, [i, i + 2, i + 3], .11, .26)],
     dice: ['주사위', (s, t) => { for (let k = 0; k < 10; k++) s.knock(t + k * .085 + Math.random() * .03, 900 + Math.random() * 900, .1 + Math.random() * .14); s.knock(t + .92, 620, .4); s.knock(t + .99, 500, .34) }],
-    double: ['더블', (s, t) => { run(s.pluck, t, [5, 7, 9], .09, .3, .6); s.hiss(t + .2, 8000, .4, .08, 2) }],
+    double: ['더블', (s, t) => { run(s.pluck, t, [4, 6, 8], .09, .3, .6); s.hiss(t + .2, 8000, .4, .08, 2) }],
     hop: ['한 칸 이동', (s, t, k = 0) => s.knock(t, 430 + k % 6 * 45, .24)],
     honk: ['툭툭', (s, t) => [0, .17].forEach(d => { s.tone(t + d, 415, .13, .1, 'square'); s.tone(t + d, 523, .13, .1, 'square') })],
     coin: ['돈 받기', (s, t) => { s.tone(t, 1760, .1, .16, 'triangle'); s.tone(t + .08, 2349, .4, .2, 'triangle'); s.hiss(t + .08, 7000, .12, .09, 3) }],
@@ -83,7 +83,7 @@ const Sound = (() => {
     KIT, tools, SONGS, ORDER, VOL, beat,
     // 배경음악: 0 한국, 1 중국, 2 일본, 3 동남아, 4 네 나라를 차례로, -1 멈춤. 나라가 바뀌면 부르던 가락을 마치고 넘어간다
     music(k) { side = k; clock ??= setInterval(conduct, 100) },
-    play(name, arg, delay = 0) { if (live()) KIT[name][1](kit, ac.currentTime + .005 + delay, arg) },
+    play(name, arg, delay = 0) { try { if (live()) KIT[name][1](kit, ac.currentTime + .005 + delay, arg) } catch (e) { console.error(name, e) } },   // 소리가 잘못돼도 게임은 멈추지 않는다
     // 소리 켜기, 끄기 단추
     button(b) { b.classList.add('sound'); labels.add(b); paint(); b.onclick = () => { on = !live(); try { localStorage.setItem('nm-mute', on ? '0' : '1') } catch { } if (on) wake(); paint(); conduct() } },
     // 음악 크기 막대 (0~100). 꺼 둔 채로 움직이면 소리도 켠다

@@ -94,12 +94,12 @@ body.play #say{left:50%;transform:translateX(-50%);top:1.2rem;width:max-content;
 <div id="bar"><button id="for">대신 던지기</button><button id="show">QR 보기</button><button id="end">게임 끝내기</button></div>
 <dialog id="again"><div id="qr2"></div><p>쓰던 휴대폰으로 다시 찍으면 하던 자리로 돌아옵니다.</p></dialog>
 <div id="msg" role="status">야시장 여는 중</div>
-<script src="shared.js"></script>
-<script src="rules.js"></script>
-<script src="sound.js"></script>
+<script src="shared.js?v=3e3de2"></script>
+<script src="rules.js?v=3e3de2"></script>
+<script src="sound.js?v=3e3de2"></script>
 <script>
 // 인터넷이나 WebGL 이 없으면 module 이 조용히 멈추므로 여기서 알린다
-const fail=()=>{document.getElementById('msg').textContent='화면을 열지 못했습니다. 인터넷 연결과 브라우저의 3D(WebGL) 지원을 확인하세요.';};
+const fail=()=>{const m=document.getElementById('msg');m.textContent='화면을 열지 못했습니다. Ctrl+F5 로 새로 고쳐 보고, 그래도 안 되면 인터넷 연결과 브라우저의 3D(WebGL) 지원을 확인하세요.';return m;};
 addEventListener('error',fail,true);addEventListener('unhandledrejection',fail);
 setTimeout(()=>{if(!document.getElementById('msg').classList.contains('off'))fail();},15000);
 </script>
@@ -739,7 +739,7 @@ function finish(){if(R.phase!=='over'&&!confirm('게임을 끝내고 대기실�
 const awake=()=>navigator.wakeLock?.request('screen').catch(()=>{});
 async function open(){
   const old=JSON.parse(sessionStorage.getItem('nm')||'null');room=old?.room??rand(16);R=old?.R??Rule.fresh();R.goal??=3;opened=Date.now();rolled=R.rolls;
-  const url=new URL('phone.html',location.href.split(/[?#]/)[0])+'#'+room,q=qrcode(0,'M');q.addData(url);q.make();
+  const url=new URL('phone.html'+VER,location.href.split(/[?#]/)[0])+'#'+room,q=qrcode(0,'M');q.addData(url);q.make();
   const n=q.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x} ${y}h1v1h-1z`;
   $('qr').innerHTML=$('qr2').innerHTML=`<svg viewBox="-2 -2 ${n+4} ${n+4}" shape-rendering="crispEdges"><path fill="#140d08" d="${d}"/></svg>`;
   $('copy').onclick=()=>navigator.clipboard.writeText(url).then(()=>$('copy').textContent='복사했습니다',()=>prompt('이 주소를 복사하세요',url));
@@ -752,7 +752,7 @@ async function open(){
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){nets.forEach(q=>q.check(12000));if(R.phase!=='lobby')awake();}});
 }
 resize();document.body.classList.toggle('demo',demo);
-if(demo)go(0,3200);else open();
+if(demo)go(0,3200);else open().catch(e=>{fail().style.opacity=1;throw e;});// QR 만 뜨고 접속이 안 되는 채로 두지 않는다
 renderer.setAnimationLoop(animate);
 // 움직이지 않는 그림자는 한 번만 계산
 renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;

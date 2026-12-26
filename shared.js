@@ -2,7 +2,7 @@
 // 통신. 방 코드(QR 안에만 있음)를 아는 기기끼리만 읽을 수 있게 암호화해서 공용 중계 서버로 주고받는다
 const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', enc = s => new TextEncoder().encode(s);
 const rand = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => ABC[b % 32]).join('');
-const APP = 'night-market';
+const APP = 'night-market', VER = new URL(document.currentScript.src).search;   // ?v=...: 올릴 때마다 바뀌는 판 번호 (test/version.js)
 // ---------- 중계: 공용 MQTT 서버 두 곳에 동시에 붙는다. 하나가 죽어도 게임은 이어진다 ----------
 // 내용은 방 코드로 만든 키로 암호화한다. ponytail: 공용 무료 서버라 보장은 없다. 자주 쓰게 되면 여기 주소만 전용 서버로 교체.
 const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
